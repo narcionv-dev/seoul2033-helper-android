@@ -6,6 +6,7 @@ import com.kkabi.seoul2033helper.floating.OverlayConfig
 import com.kkabi.seoul2033helper.floating.OverlaySessionState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Element
@@ -150,6 +151,156 @@ class OverlayLogicTest {
         assertEquals(300, sameY)
     }
 
+    // ---------------------------------------------------------------- 비율 저장·복원
+
+    @Test
+    fun bubblePositionIsSavedAsRatioOfUsableAreaAndRestoredProportionally() {
+        val size = 150
+        val top = 80
+        val bottom = 60
+        // 세로 화면 1080x1920, 사용 가능 영역 x [0, 930], y [80, 1710]
+        val (rx, ry) = OverlayConfig.positionToRatio(
+            x = 540, y = 900, viewWidth = size, viewHeight = size,
+            screenWidth = 1080, screenHeight = 1920, topInset = top, bottomInset = bottom
+        )
+        assertEquals(540f / 930f, rx, 1e-6f)
+        assertEquals((900 - 80).toFloat() / (1710 - 80).toFloat(), ry, 1e-6f)
+        assertTrue(OverlayConfig.isValidRatio(rx))
+        assertTrue(OverlayConfig.isValidRatio(ry))
+
+        // 가로 화면 1920x1080 으로 회전: 같은 비율이 새 사용 가능 영역에 비례해 복원된다
+        val restored = OverlayConfig.ratioToPosition(
+            rx, ry, size, size, screenWidth = 1920, screenHeight = 1080, topInset = top, bottomInset = bottom
+        )
+        assertTrue(restored != null)
+        val (x2, y2) = restored!!
+        // 사용 가능 영역 x [0, 1770], y [80, 870]
+        assertEquals(1770f * rx, x2.toFloat(), 1.5f)
+        assertEquals(80f + 790f * ry, y2.toFloat(), 1.5f)
+        assertTrue(x2 in 0..(1920 - size))
+        assertTrue(y2 in top..(1080 - bottom - size))
+
+        // 복원 후 다시 비율을 계산해도 원래 비율과 같다(왕복 보존)
+        val (rx2, ry2) = OverlayConfig.positionToRatio(
+            x2, y2, size, size, 1920, 1080, top, bottom
+        )
+        assertEquals(rx, rx2, 0.002f)
+        assertEquals(ry, ry2, 0.002f)
+    }
+
+    @Test
+    fun rotationClampsExtremeRatiosInsideNewBoundsAndSystemInsets() {
+        val size = 150
+        val top = 90
+        val bottom = 70
+        // 세로 화면 오른쪽 아래 끝(비율 1,1)
+        val (maxX, maxY) = OverlayConfig.ratioToPosition(
+            1f, 1f, size, size, 1080, 1920, top, bottom
+        )!!
+        assertEquals(1080 - size, maxX)
+        assertEquals(1920 - bottom - size, maxY)
+
+        // 작은 가로 화면(800x400, 큰 인셋)으로 바뀌어도 경계/인셋 안으로 clamp
+        val (lx, ly) = OverlayConfig.ratioToPosition(
+            1f, 1f, size, size, 800, 400, topInset = 60, bottomInset = 50
+        )!!
+        assertEquals(800 - size, lx)
+        assertEquals(400 - 50 - size, ly)
+        assertTrue(ly >= 60)
+
+        // 화면이 뷰보다 작아도 예외 없이 안전한 좌표를 돌려준다
+        val (sx, sy) = OverlayConfig.ratioToPosition(
+            0.5f, 0.5f, size, size, 100, 100, topInset = 80, bottomInset = 40
+        )!!
+        assertEquals(0, sx)
+        assertEquals(80, sy)
+
+        // 왼쪽 위 끝(비율 0,0)은 상태바 인셋 아래에서 시작한다
+        val (ox, oy) = OverlayConfig.ratioToPosition(0f, 0f, size, size, 1080, 1920, top, bottom)!!
+        assertEquals(0, ox)
+        assertEquals(top, oy)
+    }
+
+    @Test
+    fun missingOrInvalidSavedRatioFallsBackToClampedDefaultPosition() {
+        val size = 150
+        val sw = 1080
+        val sh = 1920
+        val top = 80
+        val bottom = 60
+        val defaultX = 24
+        val defaultY = 480
+
+        // 레거시 px 키만 남아 비율 값이 없는 경우(null) -> 기본 위치
+        assertEquals(
+            defaultX to defaultY,
+            OverlayConfig.restorePosition(null, null, size, size, sw, sh, top, bottom, defaultX, defaultY)
+        )
+        // NaN / 무한대 / 0..1 범위 밖 -> 기본 위치
+        assertEquals(defaultX to defaultY, OverlayConfig.restorePosition(Float.NaN, 0.5f, size, size, sw, sh, top, bottom, defaultX, defaultY))
+        assertEquals(defaultX to defaultY, OverlayConfig.restorePosition(0.5f, Float.NaN, size, size, sw, sh, top, bottom, defaultX, defaultY))
+        assertEquals(defaultX to defaultY, OverlayConfig.restorePosition(Float.POSITIVE_INFINITY, 0.5f, size, size, sw, sh, top, bottom, defaultX, defaultY))
+        assertEquals(defaultX to defaultY, OverlayConfig.restorePosition(-0.01f, 0.5f, size, size, sw, sh, top, bottom, defaultX, defaultY))
+        assertEquals(defaultX to defaultY, OverlayConfig.restorePosition(0.5f, 1.5f, size, size, sw, sh, top, bottom, defaultX, defaultY))
+
+        // 잘못된 비율은 null 을 돌려준다
+        assertNull(OverlayConfig.ratioToPosition(Float.NaN, 0.5f, size, size, sw, sh, top, bottom))
+        assertNull(OverlayConfig.ratioToPosition(null, 0.5f, size, size, sw, sh, top, bottom))
+        assertNull(OverlayConfig.ratioToPosition(1.2f, 0.5f, size, size, sw, sh, top, bottom))
+
+        // 기본 위치 자체가 화면 밖이거나 인셋 안이어도 clamp 된 안전 좌표로 폴백
+        val (fx, fy) = OverlayConfig.restorePosition(null, null, size, size, sw, sh, top, bottom, 99999, 99999)
+        assertEquals(sw - size, fx)
+        assertEquals(sh - bottom - size, fy)
+        val (nx, ny) = OverlayConfig.restorePosition(null, null, size, size, sw, sh, top, bottom, -500, -500)
+        assertEquals(0, nx)
+        assertEquals(top, ny)
+    }
+
+    @Test
+    fun ratioSaveClampsOutOfBoundsPositionsAndHandlesZeroSpan() {
+        // 화면 밖 좌표는 clamp 후 비율로 저장된다
+        val (rx, ry) = OverlayConfig.positionToRatio(-500, 99999, 150, 150, 1080, 1920, 80, 60)
+        assertEquals(0f, rx, 0f)
+        assertEquals(1f, ry, 0f)
+        // 뷰가 화면보다 커서 여유 폭/높이가 0이면 NaN 없이 0f
+        val (zx, zy) = OverlayConfig.positionToRatio(10, 10, 3000, 3000, 1080, 1920, 80, 60)
+        assertEquals(0f, zx, 0f)
+        assertEquals(0f, zy, 0f)
+
+        assertTrue(OverlayConfig.isValidRatio(0f))
+        assertTrue(OverlayConfig.isValidRatio(0.5f))
+        assertTrue(OverlayConfig.isValidRatio(1f))
+        assertFalse(OverlayConfig.isValidRatio(null))
+        assertFalse(OverlayConfig.isValidRatio(Float.NaN))
+        assertFalse(OverlayConfig.isValidRatio(Float.POSITIVE_INFINITY))
+        assertFalse(OverlayConfig.isValidRatio(Float.NEGATIVE_INFINITY))
+        assertFalse(OverlayConfig.isValidRatio(-0.01f))
+        assertFalse(OverlayConfig.isValidRatio(1.01f))
+    }
+
+    // ---------------------------------------------------------------- IME 인셋 카드 이동
+
+    @Test
+    fun cardYForImeKeepsPositionWithZeroImeAndMovesCardAboveKeyboard() {
+        // 키보드 없음: 경계 안의 원래 y 유지
+        assertEquals(400, OverlayConfig.cardYForIme(400, 420, 1920, 0, 80, 60))
+        // 일반 키보드(800px): 카드 아래가 키보드 위(여백 8px 포함)에 오도록 위로 이동
+        assertEquals(692, OverlayConfig.cardYForIme(900, 420, 1920, 800, 80, 60, extraMargin = 8))
+        // 이미 키보드 위쪽에 있는 카드는 그대로
+        assertEquals(200, OverlayConfig.cardYForIme(200, 420, 1920, 800, 80, 60, extraMargin = 8))
+        // 키보드가 내려가면(ime=0) 원래 기준 위치로 돌아간다
+        assertEquals(900, OverlayConfig.cardYForIme(900, 420, 1920, 0, 80, 60, extraMargin = 8))
+        // 과도하게 큰 키보드: topInset 아래로 clamp 되어 카드가 화면 위쪽에 붙는다
+        assertEquals(80, OverlayConfig.cardYForIme(900, 420, 1920, 5000, 80, 60, extraMargin = 8))
+        // 카드가 화면보다 큰 경우도 topInset 으로 안전하게 clamp
+        assertEquals(80, OverlayConfig.cardYForIme(400, 420, 300, 200, 80, 60, extraMargin = 8))
+        // 음수 IME/여백은 0으로 취급
+        assertEquals(400, OverlayConfig.cardYForIme(400, 420, 1920, -100, 80, 60, extraMargin = -8))
+        // desiredY 가 topInset 보다 위여도 topInset 아래로 clamp
+        assertEquals(80, OverlayConfig.cardYForIme(0, 420, 1920, 0, 80, 60))
+    }
+
     // ---------------------------------------------------------------- Manifest 정적 검증
 
     private fun parseManifest(): org.w3c.dom.Document {
@@ -269,5 +420,30 @@ class OverlayLogicTest {
         assertTrue(text.contains("state.tryStart(true)"))
         // 포커스 플래그 전환
         assertTrue(text.contains("state.windowFlags()"))
+    }
+
+    @Test
+    fun floatingServiceStoresRatioPositionHandlesImeInsetsAndUsesClearLabels() {
+        val serviceFile = File(TestData.root, "app/src/main/java/com/kkabi/seoul2033helper/floating/FloatingOverlayService.kt")
+        val text = serviceFile.readText()
+        // 위치는 비율 키로만 Float 저장, 절대 px 키/불리언(enabled) 저장 없음
+        assertTrue(text.contains("OverlayConfig.KEY_POS_X_RATIO"))
+        assertTrue(text.contains("OverlayConfig.KEY_POS_Y_RATIO"))
+        assertTrue(text.contains("putFloat(OverlayConfig.KEY_POS_X_RATIO"))
+        assertTrue(text.contains("putFloat(OverlayConfig.KEY_POS_Y_RATIO"))
+        assertFalse("절대 px 위치를 저장하지 않는다", text.contains("putInt("))
+        assertFalse("자동 시작 상태(enabled)를 저장하지 않는다", text.contains("putBoolean("))
+        // 회전/해상도 변경 시 비율로 다시 배치
+        assertTrue(text.contains("OverlayConfig.ratioToPosition("))
+        // IME 인셋 처리: 리스너 + WindowInsetsControllerCompat + ime() 타입
+        assertTrue(text.contains("ViewCompat.setOnApplyWindowInsetsListener"))
+        assertTrue(text.contains("WindowInsetsCompat.Type.ime()"))
+        assertTrue(text.contains("WindowInsetsControllerCompat"))
+        assertTrue(text.contains("applyImeInset("))
+        // 카드 헤더 라벨: 카드 닫기(버블로) / 전체 끄기 구분
+        assertTrue(text.contains("text = \"버블로\""))
+        assertTrue(text.contains("카드 닫기(버블로)"))
+        assertTrue(text.contains("text = \"전체 끄기\""))
+        assertTrue(text.contains("contentDescription = \"전체 끄기 — 플로팅 참고창 서비스 중지 및 모든 창 제거\""))
     }
 }
