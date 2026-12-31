@@ -5,7 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-/** `assets/events/*.json` 를 읽어 [EventLoader] 로 검증·적재한다. 로컬 자산만 사용하며 네트워크를 쓰지 않는다. */
+/** `assets/events` 의 JSON 파일을 읽어 [EventLoader] 로 검증·적재한다. 로컬 자산만 사용하며 네트워크를 쓰지 않는다. */
 class EventRepository(private val context: Context) {
 
     suspend fun loadFromAssets(): LoadReport = withContext(Dispatchers.IO) {

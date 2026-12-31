@@ -55,7 +55,7 @@ data class LoadReport(
 }
 
 /**
- * `assets/events/*.json` 로더.
+ * `assets/events` 의 JSON 파일 로더.
  *
  * - 파일 하나가 깨져도 앱 전체가 종료되지 않는다: 정상 파일은 로드하고 잘못된 파일은 격리하며
  *   개발자 진단(진단 화면)에 파일명·오류 종류·메시지를 남긴다.
