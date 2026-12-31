@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "sample_event_slug",
+  "event": {
+    "title": "샘플 사건 제목",
+    "keywords": [
+      "샘플 화면 문구",
+      "샘플 키워드"
+    ],
+    "source": "테스트 픽스처(가짜 데이터)",
+    "version": "테스트",
+    "checked_at": "2026-12-30"
+  },
+  "choices": []
+}

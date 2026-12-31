@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "sample_unknown_chance",
+  "event": {
+    "title": "[샘플] 어두운 골목 — 미확인 확률 예시",
+    "keywords": [
+      "샘플 데이터",
+      "미확인 확률",
+      "골목"
+    ],
+    "source": "샘플 데이터(실제 게임 공략 아님 · 가짜 예시)",
+    "version": "샘플-v1",
+    "checked_at": "2026-12-31"
+  },
+  "choices": [
+    {
+      "label": "골목으로 들어간다",
+      "requires": [
+        {
+          "type": "ability",
+          "name": "민첩",
+          "level": 2
+        }
+      ],
+      "selectable": "red",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "샘플 성공 결과 문구",
+          "gain": [
+            "샘플 보상 B"
+          ]
+        },
+        "failure": {
+          "text": "샘플 실패 결과 문구",
+          "loss": [
+            "샘플 손실 B"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        "https://example.invalid/sample-data"
+      ],
+      "checked_at": "2026-12-31"
+    }
+  ]
+}

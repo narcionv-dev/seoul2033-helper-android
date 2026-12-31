@@ -1,0 +1,128 @@
+# seoul2033-helper-android
+
+서울 2033 선택 결과 참고 도구 — **스키마 v2 + 수동 플로팅 참고창 MVP (v4)**
+
+- Android / Kotlin / Jetpack Compose 단일 모듈(`:app`), 오프라인 로컬 JSON 자산 기반
+- 로그인·백엔드·외부 API·네트워크 권한 없음
+- 선택 자동 추천·자동 클릭·게임 자동 조작 없음
+- 수동 플로팅 참고창은 `SYSTEM_ALERT_WINDOW` 단독 + Android 14+ `specialUse` 포그라운드 서비스 최소 구성, **기본값 OFF**
+
+## 기준 스키마 (변경 금지)
+
+`schema/` 폴더는 `seoul2033-event-schema-v2.zip`(SHA-256 `6dae491bb9ac8e23845de350adb8bc5473c5b26fb2b8fb372210bed32a7d08bf`) 원본을 그대로 푼 것이다.
+
+- `schema/event.schema.json` — JSON Schema Draft 2020-12 (`schemaVersion` 값은 `1`)
+- `schema/README.md`, `schema/make_fixtures.py`
+- `schema/fixtures/` — 픽스처 17개 + `fixtures/expected.json`(`schemaValid`, `loaderValid` 두 키만 유지)
+- `loadable` 은 앱 내부에서 `schemaValid && loaderValid` 로 파생한다.
+
+## 기술스택 · 구조
+
+- Kotlin 2.0.21 · AGP 8.7.3 · Gradle 8.9 · compileSdk/targetSdk 35 · minSdk 26 · JDK 17
+- Jetpack Compose (BOM 2024.10.01, Material3) · kotlinx.serialization-json 1.7.3 · Coroutines
+- `applicationId = com.kkabi.seoul2033helper`, debug variant = `debug`
+
+```
+schema/                         확정 스키마 v2 원본 (ZIP 그대로, 수정 금지)
+scripts/
+  validate_fixtures.py          Draft202012Validator + FormatChecker 로 17개 픽스처 vs expected.json
+  check_manifest.py             Manifest 정적 검증 (금지 권한·구성요소, specialUse property, 리시버 금지)
+app/src/main/
+  AndroidManifest.xml           SYSTEM_ALERT_WINDOW·FOREGROUND_SERVICE·FOREGROUND_SERVICE_SPECIAL_USE·POST_NOTIFICATIONS 만
+  assets/events/*.json          사건 1개 = 파일 1개 (현재는 "샘플 데이터" 3개 — 실제 공략 아님)
+  java/com/kkabi/seoul2033helper/
+    data/       Models · EventSchemaValidator(Draft 2020-12 동등 규칙 + 날짜 format) · EventParser · EventLoader · EventRepository
+    search/     TextNormalizer · SearchIndex(사건명·keywords·선택지 label 정확/부분) · RecentSearchStore(최대 10) · FavoriteStore
+    records/    AttemptRecord/RecordStore(로컬 전용 CRUD) · EstimateCalculator(가중 추정)
+    floating/   OverlayConfig · OverlaySessionState(순수 상태 기계) · FloatingOverlayService(수동 버블/카드)
+    storage/    KeyValueStore · SharedPreferencesStore
+    ui/         HelperState · HelperApp · HomeScreen · DetailScreen · SettingsScreen · Theme
+app/src/test/java/...           JUnit 단위 테스트 (픽스처 대조·검색·가중 추정·기록 CRUD·플로팅 상태/플래그·Manifest/소스 정적 검증)
+.github/workflows/ci.yml        fixture 검증 → 단위 테스트 → ./gradlew assembleDebug → Artifact 업로드
+```
+
+## 확률 의미 (혼합·덮어쓰기 금지)
+
+| 구분 | 의미 | 저장 위치 |
+| --- | --- | --- |
+| `chance.displayed` | 게임 화면에 표시된 값(0~100) | 스키마 |
+| `chance.guide` | 출처·조건·버전이 확인된 **공략 기준**(0~100). 확정 진실·실측 아님 | 스키마 |
+| `chance.measured` | 스키마에 포함된 기준 실측값(`rate`, `samples`) | 스키마 |
+| 내 직접 기록 · 가중 추정 | 사용자가 기록한 시도 통계와 계산값 | 기기 로컬 저장소(스키마 밖) |
+
+- `p0 = guide / 100` (예: guide 60 → p0 0.6). `displayed` 를 p0 로 대체하거나 `displayed` 만으로 가중 추정을 계산하지 않는다.
+- `weighted = (k × p0 + successes) / (k + attempts)` — 잠정 기본 `k = 10`(앱에서 조절 가능).
+- 집계 그룹: `event.id + choice.label + 정확히 같은 게임 버전 + 정확히 같은 requires[]`.
+- `guide` 숫자가 없으면 가중 추정 숫자를 표시하지 않는다. 시도 0회이면 `weighted = p0` 이며 "공략 기준 기반 가중 추정 · 직접 기록 0회"로 표시하고 실측률은 표시하지 않는다.
+- 기록 필드: 선택지 키(event.id + choice.label), 게임 버전, 당시 requires[] 이름·레벨 스냅샷, 결과(success/failure), 기록 시각(+로컬 행 핸들 recordId).
+
+## 수동 플로팅 참고창 (v4 필수 4가지, 기본값 OFF)
+
+1. 드래그 가능한 버블(위치 기기에 저장·복원, 화면 밖으로 완전히 사라지지 않게 보정, 강제 스냅 없음)
+2. 미니 사건 검색 (사건명·keywords·선택지 label)
+3. 선택지 요약 (필요 조건 / 확률 구분 / 결과 요약 / 출처)
+4. 닫기 — 카드의 `닫기` 버튼 + 알림바 `중지` 액션 (`WindowManager.removeViewImmediate` 안전 해제)
+
+안전 규칙:
+
+- 권한: `SYSTEM_ALERT_WINDOW` 단독 + Android 14+ `specialUse` FGS 최소 선언(`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `foregroundServiceType="specialUse"`, `PROPERTY_SPECIAL_USE_FGS_SUBTYPE`) + `POST_NOTIFICATIONS`(사용자 허용 권한, 거부해도 동작·무한 재요청 없음)
+- **금지**: `AccessibilityService`, `MediaProjection`/화면 캡처/OCR, 자동 클릭·자동 입력, `INTERNET` 등 네트워크 권한, 부팅 리시버
+- 기본값 OFF. 재부팅/프로세스 재시작 뒤 자동 시작 없음(`START_NOT_STICKY`, enabled 상태 저장 안 함, 위치만 저장)
+- `onResume` 때 오버레이 권한 재확인, 권한이 사라졌으면 서비스 중지·표시 해제. 중복 시작 방지
+- 창 bounds 는 버블(56dp) 또는 카드(고정 크기, 최대 320dp×420dp) 영역만 — 전체화면 투명 창·scrim 없음
+- 기본 `FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL`. 검색 입력을 실제로 받을 때만 `FLAG_NOT_FOCUSABLE` 를 잠시 해제하고, 포커스 해제/키보드 닫기/접기/닫기 때 즉시 복원
+- Back 은 오버레이 창이 실제로 포커스를 가진 동안에만 소비(그 외에는 게임의 Back 유지)
+- Android 12+ untrusted-overlay 터치 제한은 존중하며 우회하지 않는다
+
+### 아직 실제 기기에서 검증하지 않은 것
+
+- 실제 Samsung 기기에서의 한글 IME/포커스 전환 (이 개발 환경에는 기기가 없음)
+- Android 13+ 알림 허용/거부 시 알림바 중지 액션 가시성
+- Android 12+ untrusted-overlay 제한 하에서의 게임 터치 전달
+- 설치/실행 (로컬에 Android SDK/Java 가 없어 GitHub Actions CI 빌드 산출물로만 확인)
+
+## 공동 개발 역할 분담
+
+| 담당 | 역할 |
+| --- | --- |
+| **까비** (narcionv-dev 측 Pickle) | MVP 구현(v4) · 스키마/검증 파이프라인 · CI/debug APK 산출 · 이 저장소 초기 구성 |
+| **까바** (@kkaba1, GitHub `narcion-spec`) | 코드·PR 리뷰 및 보완, 실제 공략 데이터 감수(출처·확인일·게임 버전 대조), 릴리스/서명 APK 방향 검토 |
+| **S21 Termux** | 반복 작업·정적 검사·포맷·이슈 후보 탐색, 실제 데이터 변환/보강 스크립트 실행, CI 로그 요약 |
+
+## 로컬/CI 검증 명령
+
+```bash
+# 1) 스키마 픽스처 17개 대조 (Python jsonschema 4.10.3)
+python3 -m pip install 'jsonschema==4.10.3'
+python3 scripts/validate_fixtures.py
+
+# 2) Manifest 정적 검증
+python3 scripts/check_manifest.py app/src/main/AndroidManifest.xml
+
+# 3) 단위 테스트 + debug APK (JDK 17, Android SDK 35 필요)
+./gradlew testDebugUnitTest --no-daemon
+./gradlew assembleDebug --no-daemon
+# 산출물: app/build/outputs/apk/debug/app-debug.apk
+```
+
+## 샘플 데이터 안내
+
+`app/src/main/assets/events/*.json` 3개는 **샘플 데이터(실제 게임 공략 아님 · 가짜 수치)** 이다.
+title·source·note 에 모두 샘플임을 표시했다. 실제 서울 2033 공략 데이터는 나무위키 등 명시된 숫자 출처와
+`requires[]`·게임 버전을 대조해 추가해야 하며, 근거 없는 확률을 만들지 않는다.
+
+## 후속 이슈 후보
+
+1. **실제 공략 데이터 1차 입력** — 출처·확인일·게임 버전이 확인된 사건부터 `assets/events/*.json` 으로 추가(샘플 3개 교체/유지 여부 결정), `valid_*` 픽스처와 동일한 검증 통과 확인
+2. **Samsung 실기기 플로팅 검증** — 한글 IME 포커스 전환, Back, Android 12+ overlay 터치 제한, 알림 권한 거부 시 중지 경로
+3. **출처 링크 열기 / 원문 대조 화면** — 출처 URL 표시(오프라인 유지, 링크 클릭 시 외부 브라우저 여는 것은 별도 결정)
+4. **가중 추정 k 프리셋/설명 개선** — 사건·기기별 k 저장, 공식 예시 시각화
+5. **접근성/큰 글자·가로 회전 UI 점검** — 글자 확대 200%, 작은 화면에서 카드 레이아웃 확인
+6. **플로팅 카드 선택적 확장** — 모서리 스냅, 카드 크기 조절(이번 MVP 필수 아님)
+7. **release 서명·버전 파이프라인** — `version.properties`, 고정 키 서명은 별도 결정 후 추가
+8. **instrumentation/UI 테스트** — Compose UI 테스트, 서비스 알림 액션 테스트(에뮬레이터 필요)
+
+## 라이선스/데이터 주의
+
+- `schema/` 의 스키마·픽스처는 요청 원본 그대로이며 수정하지 않는다.
+- 공략 문구를 길게 복사하지 않고 짧게 요약·링크한다.

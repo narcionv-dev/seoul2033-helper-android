@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "sample_guide_event",
+  "event": {
+    "title": "[샘플] 지하철 역무실 — 공략 기준 예시(가짜 수치)",
+    "keywords": [
+      "샘플 데이터",
+      "공략 기준 예시",
+      "가짜 수치",
+      "역무실"
+    ],
+    "source": "샘플 데이터(실제 게임 공략 아님 · 모든 수치는 가짜 예시)",
+    "version": "샘플-v1",
+    "checked_at": "2026-12-31"
+  },
+  "choices": [
+    {
+      "label": "병원에 들어간다",
+      "requires": [
+        {
+          "type": "ability",
+          "name": "체력",
+          "level": 3
+        },
+        {
+          "type": "gadget",
+          "name": "손전등",
+          "level": null
+        }
+      ],
+      "selectable": "green",
+      "chance": {
+        "displayed": 80,
+        "guide": 60,
+        "measured": {
+          "rate": 50,
+          "samples": 10
+        },
+        "status": "확인",
+        "note": "샘플 수치 · 실제 공략 아님(가젯 레벨에 따라 변동하는 예시)"
+      },
+      "outcome": {
+        "success": {
+          "text": "샘플 성공 결과 문구",
+          "gain": [
+            "샘플 보상 A"
+          ]
+        },
+        "failure": {
+          "text": "샘플 실패 결과 문구",
+          "loss": [
+            "샘플 손실 A"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        "https://example.invalid/sample-data"
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "돌아간다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "샘플 성공 결과 문구",
+          "gain": []
+        },
+        "failure": {
+          "text": "샘플 실패 결과 문구",
+          "loss": []
+        },
+        "one_time": true
+      },
+      "sources": [
+        {
+          "url": "https://example.invalid/sample-data",
+          "checked_at": "2026-12-31",
+          "version": "샘플-v1"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "valid_full.json": {
+    "schemaValid": true,
+    "loaderValid": true
+  },
+  "valid_multi_choice.json": {
+    "schemaValid": true,
+    "loaderValid": true
+  },
+  "valid_unknown_chance.json": {
+    "schemaValid": true,
+    "loaderValid": true
+  },
+  "valid_guide_only.json": {
+    "schemaValid": true,
+    "loaderValid": true
+  },
+  "invalid_empty_choices.json": {
+    "schemaValid": false,
+    "loaderValid": false
+  },
+  "invalid_duplicate_label.json": {
+    "schemaValid": true,
+    "loaderValid": false
+  },
+  "invalid_selectable.json": {
+    "schemaValid": false,
+    "loaderValid": false
+  },
+  "invalid_samples_zero_rate.json": {
+    "schemaValid": false,
+    "loaderValid": false
+  },
+  "invalid_unknown_with_number.json": {
+    "schemaValid": false,
+    "loaderValid": false
+  },
+  "invalid_status_mismatch.json": {
+    "schemaValid": false,
+    "loaderValid": false
+  },
+  "invalid_missing_choice_checked_at.json": {
+    "schemaValid": false,
+    "loaderValid": false
+  },
+  "invalid_bad_id.json": {
+    "schemaValid": false,
+    "loaderValid": false
+  },
+  "invalid_schema_version.json": {
+    "schemaValid": false,
+    "loaderValid": false
+  },
+  "invalid_extra_field.json": {
+    "schemaValid": false,
+    "loaderValid": false
+  },
+  "invalid_rate_range.json": {
+    "schemaValid": false,
+    "loaderValid": false
+  },
+  "invalid_empty_sources.json": {
+    "schemaValid": false,
+    "loaderValid": false
+  },
+  "invalid_missing_outcome.json": {
+    "schemaValid": false,
+    "loaderValid": false
+  }
+}

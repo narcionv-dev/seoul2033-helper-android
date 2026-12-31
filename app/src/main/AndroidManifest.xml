@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+      서울 2033 선택 결과 참고 도구 (수동 플로팅 참고창 MVP v4)
+
+      허용 권한(최소):
+      - SYSTEM_ALERT_WINDOW: 사용자가 앱에서 직접 켤 때만 쓰는 '다른 앱 위에 표시' 참고창(버블/카드)
+      - FOREGROUND_SERVICE / FOREGROUND_SERVICE_SPECIAL_USE: Android 14+ 포그라운드 서비스 specialUse 최소 구성
+      - POST_NOTIFICATIONS: Android 13+ 포그라운드 서비스 알림 표시(사용자 허용 권한)
+
+      절대 추가하지 않음: INTERNET·ACCESS_NETWORK_STATE 등 네트워크, AccessibilityService(BIND_ACCESSIBILITY_SERVICE),
+      MediaProjection(화면 캡처), 카메라/마이크, 위치, 저장소. 자동 시작(BOOT_COMPLETED) 리시버 없음.
+    -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- 어떤 전이 라이브러리도 네트워크 권한을 병합하지 못하게 막는다. -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
+
+    <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Seoul2033"
+        android:usesCleartextTraffic="false">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Seoul2033">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 수동 플로팅 참고창 서비스. exported=false: 앱 내부(버튼/알림 중지 액션)에서만 시작·중지한다.
+             재부팅·프로세스 재시작 뒤 자동 시작하지 않는다(BOOT_COMPLETED 리시버 없음, START_NOT_STICKY). -->
+        <service
+            android:name=".floating.FloatingOverlayService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="사용자가 직접 켜고 검색하는 수동 플로팅 참고창(게임 화면 읽기·자동 조작·OCR·화면 캡처 없음)" />
+        </service>
+    </application>
+
+</manifest>

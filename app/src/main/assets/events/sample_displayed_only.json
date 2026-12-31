@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "sample_displayed_only",
+  "event": {
+    "title": "[샘플] 옥상 문 — 게임 표시 확률만 있는 예시",
+    "keywords": [
+      "샘플 데이터",
+      "화면 표시 확률",
+      "옥상"
+    ],
+    "source": "샘플 데이터(실제 게임 공략 아님 · 가짜 예시)",
+    "version": "샘플-v1",
+    "checked_at": "2026-12-31"
+  },
+  "choices": [
+    {
+      "label": "문을 연다",
+      "requires": [
+        {
+          "type": "gadget",
+          "name": "열쇠",
+          "level": 1
+        },
+        {
+          "type": "gadget",
+          "name": "크로우바",
+          "level": null
+        }
+      ],
+      "selectable": "green",
+      "chance": {
+        "displayed": 45,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "확인",
+        "note": "화면 표시값만 있음 — 공략 기준(guide) 없음 예시"
+      },
+      "outcome": {
+        "success": {
+          "text": "샘플 성공 결과 문구",
+          "gain": [
+            "샘플 보상 C"
+          ]
+        },
+        "failure": {
+          "text": "샘플 실패 결과 문구",
+          "loss": [
+            "샘플 손실 C"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        "https://example.invalid/sample-data"
+      ],
+      "checked_at": "2026-12-31"
+    }
+  ]
+}

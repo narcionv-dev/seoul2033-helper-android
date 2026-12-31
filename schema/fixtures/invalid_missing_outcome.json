@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "sample_event_slug",
+  "event": {
+    "title": "샘플 사건 제목",
+    "keywords": [
+      "샘플 화면 문구",
+      "샘플 키워드"
+    ],
+    "source": "테스트 픽스처(가짜 데이터)",
+    "version": "테스트",
+    "checked_at": "2026-12-30"
+  },
+  "choices": [
+    {
+      "label": "샘플 선택지 A",
+      "requires": [
+        {
+          "type": "ability",
+          "name": "근력",
+          "level": 3
+        },
+        {
+          "type": "gadget",
+          "name": "권총",
+          "level": 1
+        }
+      ],
+      "selectable": "green",
+      "chance": {
+        "displayed": 80,
+        "guide": 75,
+        "measured": {
+          "rate": 60,
+          "samples": 5
+        },
+        "status": "확인",
+        "note": "가젯 레벨에 따라 변동"
+      },
+      "sources": [
+        "https://example.invalid/wiki/sample"
+      ],
+      "checked_at": "2026-12-30"
+    }
+  ]
+}

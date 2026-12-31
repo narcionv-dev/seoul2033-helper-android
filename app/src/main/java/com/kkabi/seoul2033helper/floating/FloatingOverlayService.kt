@@ -1,0 +1,899 @@
+package com.kkabi.seoul2033helper.floating
+
+import android.annotation.SuppressLint
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.content.res.Configuration
+import android.graphics.PixelFormat
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.os.IBinder
+import android.provider.Settings
+import android.text.Editable
+import android.text.InputType
+import android.text.TextWatcher
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewConfiguration
+import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import com.kkabi.seoul2033helper.MainActivity
+import com.kkabi.seoul2033helper.R
+import com.kkabi.seoul2033helper.data.Chance
+import com.kkabi.seoul2033helper.data.Choice
+import com.kkabi.seoul2033helper.data.EventFile
+import com.kkabi.seoul2033helper.data.EventRepository
+import com.kkabi.seoul2033helper.data.Requirement
+import com.kkabi.seoul2033helper.records.EstimateCalculator
+import com.kkabi.seoul2033helper.records.RecordStore
+import com.kkabi.seoul2033helper.records.WeightedEstimate
+import com.kkabi.seoul2033helper.records.formatPercent
+import com.kkabi.seoul2033helper.records.formatPercentOrNone
+import com.kkabi.seoul2033helper.search.SearchIndex
+import com.kkabi.seoul2033helper.storage.AppPrefKeys
+import com.kkabi.seoul2033helper.storage.SharedPreferencesStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * 수동 플로팅 참고창 (v4 필수 4가지).
+ * 1) 드래그 가능한 버블 2) 미니 사건 검색 3) 선택지 요약(필요 조건·확률 구분·결과 요약·출처) 4) 닫기(알림바 중지 액션 포함)
+ *
+ * 안전 규칙:
+ * - 게임 화면을 읽거나 분석하지 않는다(OCR·MediaProjection·AccessibilityService 없음). 자동 클릭·자동 입력 없음.
+ * - 권한은 SYSTEM_ALERT_WINDOW 단독 + Android 14+ specialUse 포그라운드 서비스 최소 구성.
+ * - 기본값 OFF. 앱/기기 재시작 뒤 자동 시작 없음(START_NOT_STICKY, BOOT 리시버 없음, enabled 상태 저장 없음).
+ * - 창의 실제 bounds 는 버블 또는 카드 크기에만 둔다(전체화면 투명 오버레이·scrim 없음).
+ * - 기본 FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL, 검색 입력 시에만 잠시 포커스 해제 후 즉시 복원.
+ * - 종료/권한 회수 시 WindowManager.removeViewImmediate 로 안전 해제(중복 add/remove·Window leak 방지).
+ */
+class FloatingOverlayService : Service() {
+
+    private lateinit var windowManager: WindowManager
+    private val state = OverlaySessionState()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    private var foregroundStarted = false
+    private var recordStore: RecordStore? = null
+    private var searchIndex: SearchIndex = SearchIndex(emptyList())
+    private var events: List<EventFile> = emptyList()
+    private var currentQuery: String = ""
+
+    private var bubbleView: View? = null
+    private var bubbleParams: WindowManager.LayoutParams? = null
+    private var bubbleAdded = false
+
+    private var cardView: View? = null
+    private var cardParams: WindowManager.LayoutParams? = null
+    private var cardAdded = false
+    private var searchEdit: EditText? = null
+    private var resultsContainer: LinearLayout? = null
+    private var summaryContainer: LinearLayout? = null
+
+    private val dp: (Int) -> Int = { value ->
+        (value * resources.displayMetrics.density).toInt()
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        createNotificationChannel()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        return when (intent?.action) {
+            OverlayConfig.ACTION_STOP -> {
+                stopOverlay()
+                OverlayConfig.START_MODE
+            }
+            else -> handleStart()
+        }
+    }
+
+    private fun handleStart(): Int {
+        // startForegroundService 로 시작됐을 수 있으므로 먼저 포그라운드로 전환한다(5초 규칙 위반 크래시 방지).
+        startForegroundCompat()
+
+        if (!Settings.canDrawOverlays(this)) {
+            // 권한 미허용/회수: 크래시 없이 조용히 중지. 안내는 앱 화면(설정/진단)이 담당한다.
+            stopOverlay()
+            return OverlayConfig.START_MODE
+        }
+        if (isRunning || state.running) {
+            // 중복 시작 방지 — 이미 떠 있는 버블/카드를 다시 만들지 않는다.
+            return OverlayConfig.START_MODE
+        }
+        if (!state.tryStart(true)) {
+            stopOverlay()
+            return OverlayConfig.START_MODE
+        }
+        isRunning = true
+        buildAndShowOverlay()
+        return OverlayConfig.START_MODE
+    }
+
+    // ---------------------------------------------------------------------
+    // 알림 / 포그라운드
+    // ---------------------------------------------------------------------
+
+    private fun createNotificationChannel() {
+        val manager = getSystemService(NotificationManager::class.java) ?: return
+        val channel = NotificationChannel(
+            OverlayConfig.CHANNEL_ID,
+            "플로팅 참고창",
+            NotificationManager.IMPORTANCE_LOW
+        ).apply {
+            description = "수동 플로팅 참고창이 켜져 있는 동안 표시되는 알림(중지 액션 포함)"
+            setShowBadge(false)
+        }
+        manager.createNotificationChannel(channel)
+    }
+
+    private fun buildNotification(): Notification {
+        val openIntent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val openPending = PendingIntent.getActivity(
+            this, 0, openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val stopIntent = Intent(this, FloatingOverlayService::class.java).setAction(OverlayConfig.ACTION_STOP)
+        val stopPending = PendingIntent.getService(
+            this, 1, stopIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        return NotificationCompat.Builder(this, OverlayConfig.CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_overlay)
+            .setContentTitle("서울 2033 참고창")
+            .setContentText("수동 참고창이 켜져 있습니다 · 끄려면 '중지'")
+            .setOngoing(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setContentIntent(openPending)
+            .addAction(0, "중지", stopPending)
+            .build()
+    }
+
+    private fun startForegroundCompat() {
+        if (foregroundStarted) return
+        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        } else {
+            0
+        }
+        try {
+            ServiceCompat.startForeground(this, OverlayConfig.NOTIFICATION_ID, buildNotification(), type)
+            foregroundStarted = true
+        } catch (e: Exception) {
+            // 필수 선언 누락·플랫폼 거부 등 — 크래시 대신 안전 종료.
+            stopSelf()
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // 오버레이 구성
+    // ---------------------------------------------------------------------
+
+    private fun statusBarHeight(): Int {
+        val id = resources.getIdentifier("status_bar_height", "dimen", "android")
+        return if (id > 0) resources.getDimensionPixelSize(id) else dp(24)
+    }
+
+    private fun bottomInsetHeight(): Int = dp(16)
+
+    private fun newOverlayParams(width: Int, height: Int): WindowManager.LayoutParams {
+        return WindowManager.LayoutParams(
+            width,
+            height,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            OverlayConfig.BASE_FLAGS,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+        }
+    }
+
+    private fun buildAndShowOverlay() {
+        recordStore = RecordStore(SharedPreferencesStore(applicationContext))
+        val prefs = getSharedPreferences(OverlayConfig.PREFS_NAME, Context.MODE_PRIVATE)
+        val size = dp(56)
+        val metrics = resources.displayMetrics
+        val savedX = prefs.getInt(OverlayConfig.KEY_POS_X, dp(8))
+        val savedY = prefs.getInt(OverlayConfig.KEY_POS_Y, dp(160))
+        val (x, y) = OverlayConfig.clampPosition(
+            savedX, savedY, size, size,
+            metrics.widthPixels, metrics.heightPixels,
+            statusBarHeight(), bottomInsetHeight()
+        )
+        val params = newOverlayParams(size, size).apply {
+            this.x = x
+            this.y = y
+        }
+        val bubble = buildBubbleView()
+        bubbleView = bubble
+        bubbleParams = params
+        bubbleAdded = addWindowSafe(bubble, params)
+        if (!bubbleAdded) {
+            stopOverlay()
+            return
+        }
+
+        scope.launch {
+            val report = withContext(Dispatchers.IO) {
+                EventRepository(applicationContext).loadFromAssets()
+            }
+            events = report.loaded
+            searchIndex = SearchIndex(report.loaded)
+            if (state.expanded) renderResults(currentQuery)
+        }
+    }
+
+    private fun addWindowSafe(view: View, params: WindowManager.LayoutParams): Boolean {
+        return try {
+            windowManager.addView(view, params)
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    private fun updateWindowSafe(view: View, params: WindowManager.LayoutParams) {
+        try {
+            windowManager.updateViewLayout(view, params)
+        } catch (e: Exception) {
+            // 이미 제거된 뷰 등 — 무시
+        }
+    }
+
+    private fun buildBubbleView(): View {
+        val size = dp(56)
+        val bubble = TextView(this).apply {
+            text = "33"
+            setTextColor(0xFFFFFFFF.toInt())
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            gravity = Gravity.CENTER
+            typeface = Typeface.DEFAULT_BOLD
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0xFFFF6B35.toInt())
+                setStroke(dp(2), 0xFFFFFFFF.toInt())
+            }
+            elevation = dp(6).toFloat()
+            contentDescription = "서울 2033 참고창 버블. 탭하면 카드 열기/접기, 드래그하면 이동"
+            minimumWidth = size
+            minimumHeight = size
+        }
+        bubble.setOnTouchListener(BubbleTouchListener())
+        return bubble
+    }
+
+    private fun screenBoundsFor(view: View): Pair<Int, Int> {
+        val metrics = resources.displayMetrics
+        val width = when {
+            view.width > 0 -> view.width
+            view.measuredWidth > 0 -> view.measuredWidth
+            (view.layoutParams?.width ?: 0) > 0 -> view.layoutParams?.width ?: dp(56)
+            else -> dp(56)
+        }
+        val height = when {
+            view.height > 0 -> view.height
+            view.measuredHeight > 0 -> view.measuredHeight
+            (view.layoutParams?.height ?: 0) > 0 -> view.layoutParams?.height ?: dp(56)
+            else -> dp(56)
+        }
+        return width to height
+    }
+
+    private fun clampFor(view: View, x: Int, y: Int): Pair<Int, Int> {
+        val metrics = resources.displayMetrics
+        val (vw, vh) = screenBoundsFor(view)
+        return OverlayConfig.clampPosition(
+            x, y, vw, vh,
+            metrics.widthPixels, metrics.heightPixels,
+            statusBarHeight(), bottomInsetHeight()
+        )
+    }
+
+    private inner class BubbleTouchListener : View.OnTouchListener {
+        private var downRawX = 0f
+        private var downRawY = 0f
+        private var startX = 0
+        private var startY = 0
+        private var moved = false
+        private val touchSlop = ViewConfiguration.get(this@FloatingOverlayService).scaledTouchSlop
+
+        override fun onTouch(v: View, event: MotionEvent): Boolean {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downRawX = event.rawX
+                    downRawY = event.rawY
+                    startX = bubbleParams?.x ?: 0
+                    startY = bubbleParams?.y ?: 0
+                    moved = false
+                    return true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - downRawX
+                    val dy = event.rawY - downRawY
+                    if (!moved && (Math.abs(dx) > touchSlop || Math.abs(dy) > touchSlop)) moved = true
+                    if (moved) {
+                        val params = bubbleParams ?: return true
+                        val (cx, cy) = clampFor(v, (startX + dx).toInt(), (startY + dy).toInt())
+                        if (params.x != cx || params.y != cy) {
+                            params.x = cx
+                            params.y = cy
+                            updateWindowSafe(v, params)
+                        }
+                    }
+                    return true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (!moved) {
+                        toggleCard()
+                    } else {
+                        saveBubblePosition()
+                    }
+                    return true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    if (moved) saveBubblePosition()
+                    return true
+                }
+            }
+            return false
+        }
+    }
+
+    private fun saveBubblePosition() {
+        val params = bubbleParams ?: return
+        getSharedPreferences(OverlayConfig.PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putInt(OverlayConfig.KEY_POS_X, params.x)
+            .putInt(OverlayConfig.KEY_POS_Y, params.y)
+            .apply()
+    }
+
+    // ---------------------------------------------------------------------
+    // 카드(미니 검색 + 선택지 요약)
+    // ---------------------------------------------------------------------
+
+    private fun toggleCard() {
+        val expanded = state.toggleCard()
+        if (expanded) {
+            showCard()
+        } else {
+            hideCard()
+        }
+    }
+
+    private fun showCard() {
+        val metrics = resources.displayMetrics
+        val screenW = metrics.widthPixels
+        val screenH = metrics.heightPixels
+        val top = statusBarHeight()
+        val bottom = bottomInsetHeight()
+        val cardWidth = minOf(dp(320), screenW - dp(16)).coerceAtLeast(dp(240))
+        val availableHeight = (screenH - top - bottom - dp(24)).coerceAtLeast(dp(240))
+        val cardHeight = minOf(dp(420), availableHeight)
+
+        val card = buildCardView(cardWidth, cardHeight)
+        val params = newOverlayParams(cardWidth, cardHeight)
+        val bubbleX = bubbleParams?.x ?: dp(8)
+        val bubbleY = bubbleParams?.y ?: dp(160)
+        val preferredY = if (bubbleY + dp(56) + cardHeight + dp(8) <= screenH - bottom) {
+            bubbleY + dp(56) + dp(8)
+        } else {
+            bubbleY - cardHeight - dp(8)
+        }
+        val (x, y) = OverlayConfig.clampPosition(
+            bubbleX, preferredY, cardWidth, cardHeight, screenW, screenH, top, bottom
+        )
+        params.x = x
+        params.y = y
+        cardView = card
+        cardParams = params
+        cardAdded = addWindowSafe(card, params)
+        if (!cardAdded) {
+            state.collapse()
+            cardView = null
+            cardParams = null
+            return
+        }
+        card.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            // 실제 레이아웃 크기 기준으로 다시 화면 안에 보정
+            val p = cardParams ?: return@addOnLayoutChangeListener
+            val (cx, cy) = clampFor(card, p.x, p.y)
+            if (p.x != cx || p.y != cy) {
+                p.x = cx
+                p.y = cy
+                updateWindowSafe(card, p)
+            }
+        }
+        renderResults(currentQuery)
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun buildCardView(width: Int, height: Int): View {
+        val root = BackAwareRoot(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat()
+                setColor(0xFFFFFDF8.toInt())
+                setStroke(dp(2), 0xFF1B2A4A.toInt())
+            }
+            layoutParams = LinearLayout.LayoutParams(width, height)
+        }
+
+        // 헤더: 제목 + 접기 + 닫기
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val title = TextView(this).apply {
+            text = "서울 2033 참고"
+            setTextColor(0xFF1B2A4A.toInt())
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            typeface = Typeface.DEFAULT_BOLD
+        }
+        header.addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        val collapseBtn = Button(this).apply {
+            text = "접기"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            minimumHeight = 0
+            minHeight = 0
+            minimumWidth = 0
+            minWidth = 0
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+            contentDescription = "카드를 접고 버블로 되돌리기"
+            setOnClickListener {
+                releaseSearchFocus()
+                if (state.expanded) {
+                    state.toggleCard()
+                    hideCard()
+                }
+            }
+        }
+        header.addView(collapseBtn)
+        val closeBtn = Button(this).apply {
+            text = "닫기"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            minimumHeight = 0
+            minHeight = 0
+            minimumWidth = 0
+            minWidth = 0
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+            contentDescription = "플로팅 참고창 완전히 닫기"
+            setOnClickListener { stopOverlay() }
+        }
+        header.addView(closeBtn)
+        root.addView(header)
+
+        // 미니 검색 입력
+        val edit = EditText(this).apply {
+            hint = "사건·키워드·선택지 검색"
+            setSingleLine(true)
+            inputType = InputType.TYPE_CLASS_TEXT
+            imeOptions = EditorInfo.IME_ACTION_DONE
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setTextColor(0xFF1B1B1F.toInt())
+            setHintTextColor(0xFF6B7280.toInt())
+            isFocusable = true
+            isFocusableInTouchMode = true
+            contentDescription = "플로팅 참고창 미니 검색 입력"
+        }
+        edit.setOnTouchListener { _, event ->
+            if (!state.inputFocused) {
+                if (event.actionMasked == MotionEvent.ACTION_UP) requestSearchFocus()
+                true
+            } else {
+                false // 포커스를 가진 동안에는 기본 EditText 터치(커서 이동 등)를 그대로 허용
+            }
+        }
+        edit.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus && state.inputFocused) releaseSearchFocus()
+        }
+        edit.setOnEditorActionListener { _, actionId, event ->
+            val isDone = actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_SEARCH ||
+                (event?.keyCode == KeyEvent.KEYCODE_ENTER && event?.action == KeyEvent.ACTION_UP)
+            if (isDone) {
+                releaseSearchFocus()
+                true
+            } else {
+                false
+            }
+        }
+        edit.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                currentQuery = s?.toString().orEmpty()
+                renderResults(currentQuery)
+            }
+        })
+        searchEdit = edit
+        root.addView(edit, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+
+        // 스크롤 영역: 결과 / 선택지 요약
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        val results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val summary = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
+        content.addView(results)
+        content.addView(summary)
+        scroll.addView(content, ScrollView.LayoutParams(
+            ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT
+        ))
+        root.addView(scroll, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
+        resultsContainer = results
+        summaryContainer = summary
+        return root
+    }
+
+    private inner class BackAwareRoot(context: Context) : LinearLayout(context) {
+        override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+            if (event.keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
+                if (OverlayConfig.backConsumedByOverlay(state.inputFocused)) {
+                    if (state.onBack()) {
+                        applyCardFlags()
+                        hideKeyboard()
+                        searchEdit?.let { edit -> if (edit.hasFocus()) edit.clearFocus() }
+                    }
+                    return true
+                }
+            }
+            return super.dispatchKeyEvent(event)
+        }
+    }
+
+    private fun requestSearchFocus() {
+        if (!state.requestInputFocus()) return
+        applyCardFlags()
+        val edit = searchEdit ?: return
+        edit.requestFocus()
+        edit.post {
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+            imm?.showSoftInput(edit, InputMethodManager.SHOW_IMPLICIT)
+        }
+    }
+
+    private fun releaseSearchFocus() {
+        val wasFocused = state.inputFocused
+        state.releaseInputFocus()
+        hideKeyboard()
+        val edit = searchEdit
+        if (edit != null && edit.hasFocus()) edit.clearFocus()
+        if (wasFocused) applyCardFlags()
+    }
+
+    private fun hideKeyboard() {
+        val edit = searchEdit ?: return
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        imm?.hideSoftInputFromWindow(edit.windowToken, 0)
+    }
+
+    private fun applyCardFlags() {
+        if (!cardAdded) return
+        val card = cardView ?: return
+        val params = cardParams ?: return
+        params.flags = state.windowFlags()
+        updateWindowSafe(card, params)
+    }
+
+    private fun hideCard() {
+        if (state.inputFocused) {
+            state.releaseInputFocus()
+        }
+        hideKeyboard()
+        searchEdit?.let { edit -> if (edit.hasFocus()) edit.clearFocus() }
+        val card = cardView
+        if (card != null && cardAdded) {
+            removeWindowSafe(card)
+            cardAdded = false
+        }
+        cardView = null
+        cardParams = null
+        searchEdit = null
+        resultsContainer = null
+        summaryContainer = null
+    }
+
+    private fun removeWindowSafe(view: View) {
+        try {
+            windowManager.removeViewImmediate(view)
+        } catch (e: Exception) {
+            // 이미 제거됨 — 중복 호출 안전
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // 미니 검색 / 선택지 요약 렌더링
+    // ---------------------------------------------------------------------
+
+    private fun textView(text: String, sizeSp: Float, color: Int, bold: Boolean = false): TextView {
+        return TextView(this).apply {
+            this.text = text
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
+            setTextColor(color)
+            if (bold) typeface = Typeface.DEFAULT_BOLD
+            setPadding(dp(2), dp(2), dp(2), dp(2))
+        }
+    }
+
+    private fun addSelectableRow(container: LinearLayout, view: View) {
+        container.addView(view, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+    }
+
+    private fun renderResults(query: String) {
+        val container = resultsContainer ?: return
+        val summary = summaryContainer
+        container.removeAllViews()
+        summary?.visibility = View.GONE
+        container.visibility = View.VISIBLE
+        if (summary != null && summary.childCount > 0) {
+            // 요약 화면에서 돌아오면 요약 내용을 비워 메모리·시야 정리
+            summary.removeAllViews()
+        }
+        if (events.isEmpty()) {
+            addSelectableRow(container, textView("데이터를 불러오는 중입니다…", 13f, 0xFF374151.toInt()))
+            return
+        }
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) {
+            addSelectableRow(container, textView("검색어를 입력하세요. 사건명·키워드·선택지로 찾습니다.", 13f, 0xFF374151.toInt()))
+            return
+        }
+        val hits = searchIndex.search(trimmed).take(5)
+        if (hits.isEmpty()) {
+            addSelectableRow(container, textView("검색 결과 없음", 13f, 0xFF374151.toInt()))
+            return
+        }
+        for (hit in hits) {
+            val labels = hit.event.choices.joinToString(" / ") { it.label }
+            val row = textView("${hit.event.event.title}\n선택지: $labels", 13f, 0xFF1B2A4A.toInt()).apply {
+                setBackgroundColor(0xFFF1F5F9.toInt())
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+                isClickable = true
+                contentDescription = "사건 요약 열기: ${hit.event.event.title}"
+                setOnClickListener {
+                    releaseSearchFocus()
+                    showSummary(hit.event)
+                }
+            }
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(4); bottomMargin = dp(4) }
+            container.addView(row, lp)
+        }
+    }
+
+    private fun showSummary(event: EventFile) {
+        val container = summaryContainer ?: return
+        container.removeAllViews()
+        resultsContainer?.visibility = View.GONE
+        container.visibility = View.VISIBLE
+
+        addSelectableRow(container, textView(event.event.title, 15f, 0xFF1B2A4A.toInt(), bold = true))
+        addSelectableRow(
+            container,
+            textView(
+                "게임 버전: ${event.event.version ?: "미상"} · 확인일 ${event.event.checkedAt}",
+                12f, 0xFF374151.toInt()
+            )
+        )
+        addSelectableRow(container, textView("출처: ${event.event.source}", 12f, 0xFF374151.toInt()))
+
+        val records = recordStore?.list() ?: emptyList()
+        val k = SharedPreferencesStore(applicationContext)
+            .getString(AppPrefKeys.WEIGHTED_K)?.toIntOrNull() ?: EstimateCalculator.DEFAULT_K
+
+        for (choice in event.choices) {
+            val block = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(6), dp(6), dp(6), dp(6))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(8).toFloat()
+                    setColor(0xFFF8FAFC.toInt())
+                    setStroke(dp(1), 0xFFCBD5E1.toInt())
+                }
+            }
+            addTextLine(block, choice.label, 14f, 0xFF1B2A4A.toInt(), bold = true)
+            addTextLine(block, "상태: ${choice.selectableText} ${if (choice.outcome.oneTime) "· 1회성" else ""}".trim(), 12f, 0xFF374151.toInt())
+            addTextLine(block, "필요 조건: ${requirementText(choice.requires)}", 12f, 0xFF374151.toInt())
+            addTextLine(block, "확률 구분", 12f, 0xFF374151.toInt(), bold = true)
+            addTextLine(block, " · 게임 표시값: ${formatPercentOrNone(choice.chance.displayed)}", 12f, 0xFF374151.toInt())
+            addTextLine(block, " · 공략 기준: ${formatPercentOrNone(choice.chance.guide)} (확정 진실 아님)", 12f, 0xFF374151.toInt())
+            addTextLine(block, " · 기준 실측(스키마): ${measuredText(choice.chance)}", 12f, 0xFF374151.toInt())
+            val estimate = EstimateCalculator.estimate(event, choice, records, k)
+            addTextLine(block, " · 내 직접 기록: ${localRecordText(estimate)}", 12f, 0xFF374151.toInt())
+            addTextLine(block, " · ${weightedText(estimate)}", 12f, 0xFF374151.toInt())
+            if (estimate.excludedRecordCount > 0) {
+                addTextLine(
+                    block,
+                    "   (다른 버전/조건 기록 ${estimate.excludedRecordCount}건은 합산하지 않고 분리)",
+                    11f, 0xFF374151.toInt()
+                )
+            }
+            if (!choice.chance.note.isNullOrBlank()) {
+                addTextLine(block, "참고: ${choice.chance.note}", 11f, 0xFF6B7280.toInt())
+            }
+            addTextLine(block, "결과 요약", 12f, 0xFF374151.toInt(), bold = true)
+            addTextLine(block, " 성공: ${choice.outcome.success.text}", 12f, 0xFF374151.toInt())
+            if (choice.outcome.success.items.isNotEmpty()) {
+                addTextLine(block, "   보상: ${choice.outcome.success.items.joinToString(", ")}", 12f, 0xFF374151.toInt())
+            }
+            addTextLine(block, " 실패: ${choice.outcome.failure.text}", 12f, 0xFF374151.toInt())
+            if (choice.outcome.failure.items.isNotEmpty()) {
+                addTextLine(block, "   손실: ${choice.outcome.failure.items.joinToString(", ")}", 12f, 0xFF374151.toInt())
+            }
+            addTextLine(block, "출처", 12f, 0xFF374151.toInt(), bold = true)
+            for (source in choice.sources) {
+                val suffix = buildString {
+                    if (!source.checkedAt.isNullOrBlank()) append(" (확인일 ${source.checkedAt})")
+                    if (!source.version.isNullOrBlank()) append(" (버전 ${source.version})")
+                }
+                addTextLine(block, " ${source.url}$suffix", 11f, 0xFF374151.toInt())
+            }
+            addTextLine(block, "확인일 ${choice.checkedAt} · 게임 버전 ${event.event.version ?: "미상"}", 11f, 0xFF6B7280.toInt())
+            addSelectableRow(container, block)
+        }
+        val backRow = textView("← 검색 결과로 돌아가기", 13f, 0xFF1B2A4A.toInt(), bold = true).apply {
+            setPadding(dp(6), dp(10), dp(6), dp(6))
+            isClickable = true
+            setOnClickListener {
+                summaryContainer?.removeAllViews()
+                summaryContainer?.visibility = View.GONE
+                resultsContainer?.visibility = View.VISIBLE
+                renderResults(currentQuery)
+            }
+        }
+        addSelectableRow(container, backRow)
+    }
+
+    private fun addTextLine(parent: LinearLayout, text: String, sizeSp: Float, color: Int, bold: Boolean = false) {
+        parent.addView(textView(text, sizeSp, color, bold), LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+    }
+
+    private fun requirementText(requires: List<Requirement>): String {
+        if (requires.isEmpty()) return "없음"
+        return requires.joinToString(", ") { req ->
+            val level = req.level?.let { " Lv.$it" } ?: ""
+            "${req.typeLabel} ${req.name}$level"
+        }
+    }
+
+    private fun measuredText(chance: Chance): String {
+        val rate = chance.measured.rate
+        return if (rate != null) "${formatPercent(rate)} (표본 ${chance.measured.samples})" else "없음(표본 ${chance.measured.samples})"
+    }
+
+    private fun localRecordText(estimate: WeightedEstimate): String {
+        if (estimate.attempts == 0) return "0/0 (표본 없음)"
+        val rate = estimate.attemptsRate ?: 0.0
+        return "${estimate.successes}/${estimate.attempts} (${formatPercent(rate * 100.0)})"
+    }
+
+    private fun weightedText(estimate: WeightedEstimate): String {
+        if (!estimate.applicable) {
+            return "가중 추정 없음 — ${estimate.reason ?: "공략 기준 없음"}"
+        }
+        val p0Percent = formatPercent((estimate.p0 ?: 0.0) * 100.0)
+        if (!estimate.hasAttempts) {
+            return "공략 기준 기반 가중 추정 · 직접 기록 0회 (p0=$p0Percent, k=${estimate.k})"
+        }
+        val weightedPercent = formatPercent((estimate.weighted ?: 0.0) * 100.0)
+        return "가중 추정 $weightedPercent (공략 기준 $p0Percent · 직접 기록 ${estimate.successes}/${estimate.attempts} · k=${estimate.k})"
+    }
+
+    // ---------------------------------------------------------------------
+    // 수명주기 / 종료
+    // ---------------------------------------------------------------------
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        bubbleView?.let { view ->
+            val params = bubbleParams ?: return@let
+            val (cx, cy) = clampFor(view, params.x, params.y)
+            if (params.x != cx || params.y != cy) {
+                params.x = cx
+                params.y = cy
+                updateWindowSafe(view, params)
+            }
+        }
+        cardView?.let { view ->
+            val params = cardParams ?: return@let
+            val (cx, cy) = clampFor(view, params.x, params.y)
+            if (params.x != cx || params.y != cy) {
+                params.x = cx
+                params.y = cy
+                updateWindowSafe(view, params)
+            }
+        }
+    }
+
+    private fun stopOverlay() {
+        state.stop()
+        isRunning = false
+        hideKeyboard()
+        cardView?.let { view -> if (cardAdded) removeWindowSafe(view) }
+        cardAdded = false
+        cardView = null
+        cardParams = null
+        bubbleView?.let { view -> if (bubbleAdded) removeWindowSafe(view) }
+        bubbleAdded = false
+        bubbleView = null
+        bubbleParams = null
+        searchEdit = null
+        resultsContainer = null
+        summaryContainer = null
+        if (foregroundStarted) {
+            try {
+                ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+            } catch (e: Exception) {
+                // 무시
+            }
+            foregroundStarted = false
+        }
+        try {
+            stopSelf()
+        } catch (e: Exception) {
+            // 무시
+        }
+    }
+
+    override fun onDestroy() {
+        state.stop()
+        isRunning = false
+        cardView?.let { view -> if (cardAdded) removeWindowSafe(view) }
+        cardAdded = false
+        bubbleView?.let { view -> if (bubbleAdded) removeWindowSafe(view) }
+        bubbleAdded = false
+        cardView = null
+        bubbleView = null
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    companion object {
+        /** 프로세스 안에서만 유지되는 실행 여부(저장하지 않음 — 재시작 뒤 자동 시작 없음). */
+        @Volatile
+        var isRunning: Boolean = false
+            private set
+    }
+}
