@@ -107,15 +107,40 @@ def check(path: Path) -> list[str]:
     if service_count != 1:
         errors.append(f"서비스는 플로팅 참고창 1개만 있어야 합니다 (현재 {service_count}개)")
 
-    # manifest 에 BOOT_COMPLETED 리시버(자동 시작) 금지
+    # 리시버는 자동 시작(BOOT_COMPLETED 등) 트리거만 금지한다.
+    # 예: androidx.profileinstaller 의 ProfileInstallReceiver 는 자동 시작과 무관한 라이브러리 리시버.
+    boot_actions = (
+        "BOOT_COMPLETED",
+        "LOCKED_BOOT_COMPLETED",
+        "QUICKBOOT_POWERON",
+        "MY_PACKAGE_REPLACED",
+        "PACKAGE_REPLACED",
+        "USER_PRESENT",
+        "PACKAGE_ADDED",
+    )
+    benign_receivers: list[str] = []
     for el in root.iter():
         tag = el.tag.split("}")[-1]
         if tag == "receiver":
-            errors.append("리시버가 있습니다(부팅·자동 시작 금지): " + el.get(ANDROID + "name", ""))
+            name = el.get(ANDROID + "name", "")
+            receiver_actions = [
+                a.get(ANDROID + "name", "")
+                for a in el.iter()
+                if a.tag.split("}")[-1] == "action"
+            ]
+            bad_actions = [a for a in receiver_actions if any(b in a for b in boot_actions)]
+            if bad_actions:
+                errors.append(f"자동 시작 리시버 금지: {name} actions={bad_actions}")
+            else:
+                benign_receivers.append(name)
+    for el in root.iter():
+        tag = el.tag.split("}")[-1]
         if tag == "action":
             val = el.get(ANDROID + "name", "")
             if "BOOT_COMPLETED" in val:
                 errors.append("BOOT_COMPLETED 수신이 선언되어 있습니다.")
+    if benign_receivers:
+        print(f"[manifest] {path}: non-boot receivers (허용): {benign_receivers}")
 
     # application allowBackup=false 확인(선택적 경고성)
     print(f"[manifest] {path}: permissions={len(perm_set)}, services={service_count}, errors={len(errors)}")
