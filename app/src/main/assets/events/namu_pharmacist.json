@@ -1,0 +1,356 @@
+{
+  "schemaVersion": 1,
+  "id": "namu_pharmacist",
+  "event": {
+    "title": "약사",
+    "keywords": [
+      "약사",
+      "알약",
+      "빨간색 약",
+      "파란색 약",
+      "검은색 약",
+      "투자할게요"
+    ],
+    "source": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+    "version": "나무위키 기본 인카운터 2026-12-30 기준",
+    "checked_at": "2026-12-31"
+  },
+  "choices": [
+    {
+      "label": "풀떼기 하나 만들어주세요",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "풀떼기를 얻는다.",
+          "gain": [
+            "풀떼기"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "하나 살게요",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "돈을 내고 의약품을 산다.",
+          "gain": [
+            "의약품"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": [
+            "돈"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "투자할게요",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "돈을 내고 무작위 색의 알약을 받는다(아래 색별 선택지).",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": [
+            "돈"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "빨간색 약",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": "위키: 확정적으로 근력 획득, 40% 확률로 두통 × 2. 40%는 부작용 확률이며 성공 확률이 아님."
+      },
+      "outcome": {
+        "success": {
+          "text": "확정적으로 근력을 얻는다.",
+          "gain": [
+            "근력"
+          ]
+        },
+        "failure": {
+          "text": "40% 확률로 두통 × 2",
+          "loss": [
+            "두통 × 2"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "파란색 약",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": "위키: 확정적으로 날렵함 획득, 30% 확률로 관찰력 상실. 30%는 부작용 확률."
+      },
+      "outcome": {
+        "success": {
+          "text": "확정적으로 날렵함을 얻는다.",
+          "gain": [
+            "날렵함"
+          ]
+        },
+        "failure": {
+          "text": "30% 확률로 관찰력을 잃는다.",
+          "loss": [
+            "관찰력"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "보라색 약",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": "위키: 확정적으로 근력·날렵함 획득, 50% 확률로 체력·멘탈 감소. 50%는 부작용 확률."
+      },
+      "outcome": {
+        "success": {
+          "text": "확정적으로 근력과 날렵함을 얻는다.",
+          "gain": [
+            "근력",
+            "날렵함"
+          ]
+        },
+        "failure": {
+          "text": "50% 확률로 체력·멘탈이 줄어든다.",
+          "loss": [
+            "체력",
+            "멘탈"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "노란색 약",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": "위키: 확정적으로 멘탈 획득, 10% 확률로 체력 감소 또는 출혈. 10%는 부작용 확률."
+      },
+      "outcome": {
+        "success": {
+          "text": "확정적으로 멘탈을 얻는다.",
+          "gain": [
+            "멘탈"
+          ]
+        },
+        "failure": {
+          "text": "10% 확률로 체력이 줄거나 출혈 상태가 된다.",
+          "loss": [
+            "체력 또는 출혈"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "검은색 약",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": "위키: 확정적으로 불굴의 투지 획득, 80% 확률로 기억과 관련된 모든 능력 상실. 80%는 부작용 확률."
+      },
+      "outcome": {
+        "success": {
+          "text": "확정적으로 불굴의 투지를 얻는다.",
+          "gain": [
+            "불굴의 투지"
+          ]
+        },
+        "failure": {
+          "text": "80% 확률로 기억과 관련된 모든 능력을 잃는다.",
+          "loss": [
+            "기억과 관련된 모든 능력"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "지나간다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "인카운터 종료",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": true
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    }
+  ]
+}

@@ -13,7 +13,8 @@ import org.junit.Test
 
 class SearchTest {
 
-    private val events = TestData.assetReport().loaded
+    // 검색 단위 테스트는 수치가 고정된 테스트 전용 샘플 3개로 수행한다(실제 자산은 별도 테스트에서 확인).
+    private val events = TestData.sampleReport().loaded
     private val index = SearchIndex(events)
 
     @Test
@@ -105,6 +106,18 @@ class SearchTest {
 
         store.clear()
         assertTrue(store.list().isEmpty())
+    }
+
+    @Test
+    fun realAssetsAreSearchable() {
+        val real = TestData.assetReport().loaded
+        assertTrue(real.isNotEmpty())
+        val realIndex = SearchIndex(real)
+        val hits = realIndex.search("문짝을 뜯어낸다")
+        assertTrue(hits.any { it.event.id == "namu_broken_car_mid" })
+        assertTrue(hits.first { it.event.id == "namu_broken_car_mid" }.matchedLabels.contains("문짝을 뜯어낸다"))
+        assertTrue(realIndex.search("왕씨의 내기").any { it.event.id == "namu_king_wang_bet" })
+        assertTrue(real.none { it.event.title.contains("샘플") })
     }
 
     @Test

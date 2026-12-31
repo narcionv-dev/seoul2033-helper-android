@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 1,
+  "id": "namu_police_yupwoohoe",
+  "event": {
+    "title": "경찰서(엽우회)",
+    "keywords": [
+      "경찰서",
+      "엽우회",
+      "뛰쳐나간다",
+      "날렵함 Lv.2",
+      "날렵함 Lv.3",
+      "돈을 다 놓고 간다",
+      "방탄조끼"
+    ],
+    "source": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+    "version": "나무위키 기본 인카운터 2026-12-30 기준",
+    "checked_at": "2026-12-31"
+  },
+  "choices": [
+    {
+      "label": "돈을 다 놓고 간다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "돈을 잃고 넘어간다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": [
+            "돈 × 3"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "운에 걸고 뛰쳐나간다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": "날렵함 Lv.2 보유 시 통과 확정, 미보유 시 일정 확률로 통과·일정 확률로 날렵함 상실(숫자 미기재)."
+      },
+      "outcome": {
+        "success": {
+          "text": "인카운터를 통과한다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "일정 확률로 날렵함을 잃는다.",
+          "loss": [
+            "날렵함"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "날렵함 Lv.2 뛰쳐나간다",
+      "requires": [
+        {
+          "type": "ability",
+          "name": "날렵함",
+          "level": 2
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": 100,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "확인",
+        "note": "조건 충족 시 확정"
+      },
+      "outcome": {
+        "success": {
+          "text": "인카운터를 통과한다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "날렵함 Lv.3 총을 쳐내고 다 쓸어버린다",
+      "requires": [
+        {
+          "type": "ability",
+          "name": "날렵함",
+          "level": 3
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "방탄조끼, 사냥용 산탄총, 조립식 저격소총을 얻는다.",
+          "gain": [
+            "방탄조끼",
+            "사냥용 산탄총",
+            "조립식 저격소총"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "오토바이 시동걸고 출발한다",
+      "requires": [
+        {
+          "type": "gadget",
+          "name": "오토바이"
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "오토바이로 인카운터를 통과한다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "그냥 떠난다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "인카운터를 무사 통과한다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": true
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    }
+  ]
+}

@@ -13,11 +13,11 @@ import org.junit.Test
 
 class EstimateTest {
 
-    private val guideEvent = TestData.assetEvent("sample_guide_event")
+    private val guideEvent = TestData.sampleEvent("sample_guide_event")
     private val guideChoice = guideEvent.choices[0] // guide 60, displayed 80, measured 50/10, version 샘플-v1
-    private val displayedOnlyEvent = TestData.assetEvent("sample_displayed_only")
+    private val displayedOnlyEvent = TestData.sampleEvent("sample_displayed_only")
     private val displayedOnlyChoice = displayedOnlyEvent.choices[0] // displayed 45, guide null
-    private val unknownEvent = TestData.assetEvent("sample_unknown_chance")
+    private val unknownEvent = TestData.sampleEvent("sample_unknown_chance")
     private val unknownChoice = unknownEvent.choices[0]
 
     private fun record(

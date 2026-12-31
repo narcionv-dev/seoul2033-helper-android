@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "id": "namu_crazy_yupwoohoe_women",
+  "event": {
+    "title": "정신나간 엽우회 여자들",
+    "keywords": [
+      "정신나간 엽우회 여자들",
+      "엽우회",
+      "뛰쳐나간다",
+      "날렵함 Lv.2",
+      "조립식 저격소총"
+    ],
+    "source": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+    "version": "나무위키 기본 인카운터 2026-12-30 기준",
+    "checked_at": "2026-12-31"
+  },
+  "choices": [
+    {
+      "label": "기다린다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "멘탈이 줄어들고 일정 확률로 희귀 이벤트가 발생한다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": [
+            "멘탈"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "조립식 저격소총 응사한다",
+      "requires": [
+        {
+          "type": "gadget",
+          "name": "조립식 저격소총"
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "인카운터를 통과한다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "날렵함 Lv.2 뛰쳐나간다",
+      "requires": [
+        {
+          "type": "ability",
+          "name": "날렵함",
+          "level": 2
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": 100,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "확인",
+        "note": "조건 충족 시 확정"
+      },
+      "outcome": {
+        "success": {
+          "text": "인카운터를 통과한다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "날렵함 운에 걸고 뛰쳐나간다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": "일정 확률로 인카운터 통과, 일정 확률로 실패(숫자 미기재)."
+      },
+      "outcome": {
+        "success": {
+          "text": "인카운터를 통과한다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "실패 시 방탄조끼 보유 시 방탄조끼를 잃고, 미보유 시 체력을 잃는다.",
+          "loss": [
+            "방탄조끼 또는 체력"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    }
+  ]
+}

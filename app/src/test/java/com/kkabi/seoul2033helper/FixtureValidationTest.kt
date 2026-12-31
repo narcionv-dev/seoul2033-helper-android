@@ -223,8 +223,8 @@ class FixtureValidationTest {
         val report = EventLoader.load(files)
 
         assertEquals(files.size, report.totalJson)
-        // 자산 3개 + valid_a 1 + unique 2 = 6개 정상 로드
-        assertEquals(6, report.loadedCount)
+        // 실제 자산 전체 + valid_a 1 + unique 2 가 정상 로드된다
+        assertEquals(assets.size + 3, report.loadedCount)
         assertEquals(4, report.excludedCount) // broken, bad_id, dup_label, dup_id
         assertEquals(1, report.parseFailed)
         assertEquals(1, report.schemaFailed)
@@ -242,19 +242,33 @@ class FixtureValidationTest {
     }
 
     @Test
-    fun shippedSampleAssetsLoadCleanlyWithDistinctIds() {
+    fun shippedRealAssetsLoadCleanlyWithDistinctIds() {
         val report = TestData.assetReport()
-        assertEquals(3, report.totalJson)
-        assertEquals(3, report.loadedCount)
+        val files = TestData.assetFiles()
+        assertEquals(files.size, report.totalJson)
+        assertEquals(files.size, report.loadedCount)
         assertEquals(0, report.excludedCount)
         assertEquals(0, report.validationFailedCount)
         assertTrue(report.lastValidationPassed)
-        assertEquals(3, report.loaded.map { it.id }.toSet().size)
+        assertEquals(files.size, report.loaded.map { it.id }.toSet().size)
         for (event in report.loaded) {
             assertEquals(1, event.schemaVersion)
-            assertTrue(event.event.title.contains("샘플"))
-            assertTrue(event.event.source.contains("샘플 데이터"))
+            assertFalse(event.event.title.contains("샘플"))
+            assertFalse(event.event.source.contains("샘플 데이터"))
+            assertTrue(event.event.source.contains("namu.wiki"))
+            assertEquals("2026-12-31", event.event.checkedAt)
+            assertTrue(event.choices.all { it.sources.isNotEmpty() })
         }
+    }
+
+    @Test
+    fun testOnlySampleEventsStillLoadCleanly() {
+        val report = TestData.sampleReport()
+        assertEquals(3, report.totalJson)
+        assertEquals(3, report.loadedCount)
+        assertEquals(0, report.excludedCount)
+        assertTrue(report.lastValidationPassed)
+        assertEquals(3, report.loaded.map { it.id }.toSet().size)
     }
 
     @Test

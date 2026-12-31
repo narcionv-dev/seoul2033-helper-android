@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "namu_high_shelf",
+  "event": {
+    "title": "높은 선반",
+    "keywords": [
+      "높은 선반",
+      "통조림",
+      "폴짝 뛰어본다",
+      "골뱅이 통조림",
+      "날렵함"
+    ],
+    "source": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+    "version": "나무위키 기본 인카운터 2026-12-30 기준",
+    "checked_at": "2026-12-31"
+  },
+  "choices": [
+    {
+      "label": "폴짝 뛰어본다",
+      "requires": [
+        {
+          "type": "ability",
+          "name": "날렵함",
+          "level": 9
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": 82,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "확인",
+        "note": "본문은 '날렵함 Lv.□ (□□%)'로 표기되고 각주에 '9레벨 82%'로 적혀 있음."
+      },
+      "outcome": {
+        "success": {
+          "text": "성공 시 골뱅이 통조림 × 2와 날렵함을 얻는다(위키에 날렵함은 [?] 표시로 불확실하게 적힘).",
+          "gain": [
+            "골뱅이 통조림 × 2"
+          ]
+        },
+        "failure": {
+          "text": "실패(?) 시 추락해 체력이 줄고 골뱅이 통조림 1개를 얻은 뒤 1번(다시 뛰어보기)으로 이동한다.",
+          "loss": [
+            "체력"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "가진 것에 만족하고 떠난다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "인카운터 종료",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": true
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    }
+  ]
+}
