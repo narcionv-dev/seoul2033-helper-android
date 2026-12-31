@@ -108,14 +108,14 @@ fun DetailScreen(
             Column(modifier = Modifier.padding(12.dp)) {
                 Text("가중 추정 k (잠정 기본값 10)", style = MaterialTheme.typography.titleSmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(onClick = { state.setK(state.k - 1) }) { Text("−") }
+                    OutlinedButton(onClick = { state.updateK(state.k - 1) }) { Text("−") }
                     Text(
                         text = "  k = ${state.k}  ",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
-                    OutlinedButton(onClick = { state.setK(state.k + 1) }) { Text("+") }
-                    TextButton(onClick = { state.setK(EstimateCalculator.DEFAULT_K) }) { Text("기본 10") }
+                    OutlinedButton(onClick = { state.updateK(state.k + 1) }) { Text("+") }
+                    TextButton(onClick = { state.updateK(EstimateCalculator.DEFAULT_K) }) { Text("기본 10") }
                 }
                 Text(
                     text = "weighted = (k × p0 + 성공) / (k + 시도), p0 = guide / 100. " +

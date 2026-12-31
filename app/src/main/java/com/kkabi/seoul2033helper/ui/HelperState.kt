@@ -83,7 +83,7 @@ class HelperState(private val appContext: Context) {
         favoriteIds = favoriteStore.ids()
     }
 
-    fun setK(value: Int) {
+    fun updateK(value: Int) {
         val safe = EstimateCalculator.sanitizeK(value)
         k = safe
         prefs.putString(AppPrefKeys.WEIGHTED_K, safe.toString())

@@ -120,14 +120,14 @@ fun SettingsScreen(
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("가중 추정 k", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(onClick = { state.setK(state.k - 1) }) { Text("−") }
+                    OutlinedButton(onClick = { state.updateK(state.k - 1) }) { Text("−") }
                     Text(
                         text = "  k = ${state.k}  ",
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleMedium
                     )
-                    OutlinedButton(onClick = { state.setK(state.k + 1) }) { Text("+") }
-                    TextButton(onClick = { state.setK(EstimateCalculator.DEFAULT_K) }) { Text("기본 10") }
+                    OutlinedButton(onClick = { state.updateK(state.k + 1) }) { Text("+") }
+                    TextButton(onClick = { state.updateK(EstimateCalculator.DEFAULT_K) }) { Text("기본 10") }
                 }
                 Text(
                     "k=10 은 잠정 기본값입니다. weighted = (k×p0 + 성공)/(k + 시도), p0 = guide/100.",
