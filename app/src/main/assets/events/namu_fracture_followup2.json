@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "id": "namu_fracture_followup2",
+  "event": {
+    "title": "골절 후속 인카운터 2 — 예삐 체조",
+    "keywords": [
+      "골절 후속 인카운터",
+      "예삐",
+      "예삐 체조",
+      "날렵함 배워본다",
+      "날렵함"
+    ],
+    "source": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+    "version": "나무위키 기본 인카운터 2026-12-30 기준",
+    "checked_at": "2026-12-31"
+  },
+  "choices": [
+    {
+      "label": "날렵함 배워본다",
+      "requires": [
+        {
+          "type": "ability",
+          "name": "날렵함",
+          "level": 2
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": 80,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "확인",
+        "note": "위키 각주: 날렵함 2에서 성공률 80% (본문 확률은 □□% 표기). 날렵함 레벨에 따라 성공률이 증가한다고 서술."
+      },
+      "outcome": {
+        "success": {
+          "text": "성공 시 날렵함을 얻는다.",
+          "gain": [
+            "날렵함"
+          ]
+        },
+        "failure": {
+          "text": "실패 시 체력이 줄고 골절 상태가 된다.",
+          "loss": [
+            "체력",
+            "골절"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "아, 알았다고요.",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "골절 상태를 치료하고 1번(예삐 체조 설명)으로 이동한다.",
+          "gain": [
+            "골절 상태 해소"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "적당히 들어주는 척 하다가 떠난다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "인카운터 종료",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": true
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    }
+  ]
+}

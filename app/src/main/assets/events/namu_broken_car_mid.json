@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "id": "namu_broken_car_mid",
+  "event": {
+    "title": "부서진 차량 (중반부) — 커다란 SUV",
+    "keywords": [
+      "부서진 차량",
+      "SUV",
+      "문짝을 뜯어낸다",
+      "근력 Lv.4",
+      "랜덤 인카운터"
+    ],
+    "source": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+    "version": "나무위키 기본 인카운터 2026-12-30 기준",
+    "checked_at": "2026-12-31"
+  },
+  "choices": [
+    {
+      "label": "문짝을 뜯어낸다",
+      "requires": [
+        {
+          "type": "ability",
+          "name": "근력",
+          "level": 4
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": "성공 확률 숫자 없음. 결과는 무작위이며 5% 확률로 희귀 이벤트가 발생한다고 위키에 기재."
+      },
+      "outcome": {
+        "success": {
+          "text": "문짝을 뜯어내면 차 안 물건 중 하나를 무작위로 얻는다.",
+          "gain": [
+            "의료용 나노머신",
+            "휴대용 발전기",
+            "책 × 2",
+            "책 × 5",
+            "방독면",
+            "롱패딩 × 3",
+            "체력 + 초콜릿"
+          ]
+        },
+        "failure": {
+          "text": "결과 목록에 감염·멘탈 감소가 포함된다.",
+          "loss": [
+            "감염",
+            "멘탈 감소"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "팔을 뻗어 내부를 더듬어본다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "차창 안으로 팔을 넣어 무작위 결과를 얻는다.",
+          "gain": [
+            "초콜릿"
+          ]
+        },
+        "failure": {
+          "text": "무작위 결과에 감염·멘탈 감소·획득 없음이 포함된다.",
+          "loss": [
+            "감염",
+            "멘탈 감소"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "지나간다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "인카운터 종료",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": true
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    }
+  ]
+}

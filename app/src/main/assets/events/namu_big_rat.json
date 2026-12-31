@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "namu_big_rat",
+  "event": {
+    "title": "커다란 쥐",
+    "keywords": [
+      "커다란 쥐",
+      "쥐",
+      "도망친다",
+      "미끼를 사용한다",
+      "날렵함"
+    ],
+    "source": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+    "version": "나무위키 기본 인카운터 2026-12-30 기준",
+    "checked_at": "2026-12-31"
+  },
+  "choices": [
+    {
+      "label": "도망친다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": "날렵함 레벨에 따라 확률적으로 통과한다고 서술. 각주에는 레벨별 수치 없이 Lv.3으로 탈출 실패한 사례만 기록(숫자 미기재)."
+      },
+      "outcome": {
+        "success": {
+          "text": "인카운터를 통과한다(일정 확률로 1 또는 2로 이동).",
+          "gain": []
+        },
+        "failure": {
+          "text": "도망에 실패하면 체력을 잃는다.",
+          "loss": [
+            "체력"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    },
+    {
+      "label": "미끼를 사용한다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": "위키: 식량/초콜릿/각설탕 보유 시 통과(쥐 떼 이벤트 시작), 길고양이·독수리 보유 시 통과(야생의 친구 보유 시 찍찍이 추가). 그 외에는 일정 확률로 체력 감소."
+      },
+      "outcome": {
+        "success": {
+          "text": "인카운터를 통과한다(식량·초콜릿·각설탕 또는 길고양이·독수리 보유 시).",
+          "gain": []
+        },
+        "failure": {
+          "text": "그 외의 경우 일정 확률로 체력을 잃는다.",
+          "loss": [
+            "체력"
+          ]
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2026-12-31",
+          "version": "나무위키 기본 인카운터 2026-12-30 기준"
+        }
+      ],
+      "checked_at": "2026-12-31"
+    }
+  ]
+}

@@ -29,7 +29,7 @@ scripts/
   check_manifest.py             Manifest 정적 검증 (금지 권한·구성요소, specialUse property, 리시버 금지)
 app/src/main/
   AndroidManifest.xml           SYSTEM_ALERT_WINDOW·FOREGROUND_SERVICE·FOREGROUND_SERVICE_SPECIAL_USE·POST_NOTIFICATIONS 만
-  assets/events/*.json          사건 1개 = 파일 1개 (현재는 "샘플 데이터" 3개 — 실제 공략 아님)
+  assets/events/*.json          사건 1개 = 파일 1개 (나무위키 서울 2033 랜덤 인카운터 1차 실데이터 16건)
   java/com/kkabi/seoul2033helper/
     data/       Models · EventSchemaValidator(Draft 2020-12 동등 규칙 + 날짜 format) · EventParser · EventLoader · EventRepository
     search/     TextNormalizer · SearchIndex(사건명·keywords·선택지 label 정확/부분) · RecentSearchStore(최대 10) · FavoriteStore
@@ -105,11 +105,20 @@ python3 scripts/check_manifest.py app/src/main/AndroidManifest.xml
 # 산출물: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## 샘플 데이터 안내
+## 데이터 안내 (나무위키 1차 실데이터 16건)
 
-`app/src/main/assets/events/*.json` 3개는 **샘플 데이터(실제 게임 공략 아님 · 가짜 수치)** 이다.
-title·source·note 에 모두 샘플임을 표시했다. 실제 서울 2033 공략 데이터는 나무위키 등 명시된 숫자 출처와
-`requires[]`·게임 버전을 대조해 추가해야 하며, 근거 없는 확률을 만들지 않는다.
+`app/src/main/assets/events/*.json` 16개는 나무위키 문서를 2026-12-31에 확인해 옮긴 **1차 실데이터**다.
+
+- 출처(1차): [서울 2033/랜덤 인카운터/기본 인카운터](https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0) (최근 수정 2026-12-30) 15건 + [서울 2033/랜덤 인카운터/주요 스토리 인카운터](https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EC%A3%BC%EC%9A%94%20%EC%8A%A4%ED%86%A0%EB%A6%AC%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0) (최근 수정 2026-12-04) 1건.
+- `chance.displayed`는 게임 화면 표시 확률이 명시된 자료가 없어 모두 `null`이다.
+- `chance.guide`는 위키가 특정 능력 레벨과 함께 숫자로 적은 경우(또는 조건 충족 시 통과가 확정이라고 적은 경우)에만 기록했고, 레벨별 수치가 갈리거나("높은 확률" 등) 숫자가 없으면 `null`로 두고 `note`에 원문 의미만 남겼다.
+- 위키가 게임 버전을 따로 밝히지 않아 `event.version`은 확인에 사용한 문서 스냅샷 표기(`나무위키 … 2026-12-30 기준`)다.
+- `selectable`은 위키에 초록/빨강 표시가 문서화돼 있지 않아 전부 `unknown`이다.
+- `chance.measured`는 직접 실측값이 없어 모두 `{"rate": null, "samples": 0}`이다.
+- 공략 문구는 길게 옮기지 않고 짧게 요약했다.
+
+샘플(가짜 수치) 3개는 앱 화면에 섞이지 않도록 자산에서 제거하고, 가중 추정·검색 단위 테스트용으로만
+`app/src/test/resources/sample-events/` 에 남겼다.
 
 ## 후속 이슈 후보
 
