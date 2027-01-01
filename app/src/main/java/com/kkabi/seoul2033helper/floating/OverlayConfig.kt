@@ -218,12 +218,16 @@ object OverlayConfig {
 
     /**
      * API 26~29 폴백: getWindowVisibleDisplayFrame 의 bottom 으로 IME 높이를 추정한다.
-     * 보이는 영역이 내비게이션 인셋만큼만 줄었으면 키보드가 없는 것으로 본다.
+     * bottomInset 은 키보드가 없을 때 보이는 영역 아래로 가려지는 높이(실제 내비게이션 바 높이)다.
+     * - 가려진 높이가 bottomInset 이하이면 키보드가 없는 것으로 보고 0을 돌려준다.
+     * - 키보드가 떠 있으면 가려진 높이에서 내비게이션 바 높이를 빼서 IME 높이만 돌려준다
+     *   (카드 이동·높이 계산이 내비게이션 바를 중복 가산하지 않게).
      */
     fun imeHeightFromVisibleFrame(screenHeight: Int, visibleBottom: Int, bottomInset: Int): Int {
         if (screenHeight <= 0 || visibleBottom <= 0) return 0
         val hidden = (screenHeight - visibleBottom).coerceAtLeast(0)
-        return if (hidden <= bottomInset.coerceAtLeast(0)) 0 else hidden
+        val navInset = bottomInset.coerceAtLeast(0)
+        return if (hidden <= navInset) 0 else hidden - navInset
     }
 }
 

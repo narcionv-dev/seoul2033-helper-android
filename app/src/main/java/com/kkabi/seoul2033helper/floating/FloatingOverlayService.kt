@@ -219,6 +219,19 @@ class FloatingOverlayService : Service() {
 
     private fun bottomInsetHeight(): Int = dp(16)
 
+    /**
+     * API 26~29 에서 쓰는 실제 내비게이션 바 높이. 시스템 dimen 을 읽고, 없으면 3버튼 기본값(48dp)으로 둔다.
+     * 고정 dp(16) 대신 이 값을 써야 키보드가 없을 때 보이는 영역 축소분을 IME 로 오인하지 않는다.
+     */
+    private fun navigationBarHeight(): Int {
+        return try {
+            val id = resources.getIdentifier("navigation_bar_height", "dimen", "android")
+            if (id > 0) resources.getDimensionPixelSize(id) else dp(48)
+        } catch (e: Exception) {
+            dp(48)
+        }
+    }
+
     private data class ScreenMetrics(
         val width: Int,
         val height: Int,
@@ -254,14 +267,20 @@ class FloatingOverlayService : Service() {
             } else {
                 val metrics = resources.displayMetrics
                 val (cutoutLeft, cutoutRight) = legacyCutoutInsets()
+                // 내비게이션 바 높이를 실제 값으로 반영한다(제스처 ~24dp, 3버튼 ~48dp).
+                // 키보드 없음/있음 판정과 카드 이동이 내비바 높이를 IME 로 오인하거나 중복 가산하지 않게 한다.
+                val navBottom = maxOf(bottomInsetHeight(), navigationBarHeight())
                 ScreenMetrics(
-                    metrics.widthPixels, metrics.heightPixels, statusBarHeight(), bottomInsetHeight(),
+                    metrics.widthPixels, metrics.heightPixels, statusBarHeight(), navBottom,
                     leftInset = cutoutLeft, rightInset = cutoutRight
                 )
             }
         } catch (e: Exception) {
             val metrics = resources.displayMetrics
-            ScreenMetrics(metrics.widthPixels, metrics.heightPixels, statusBarHeight(), bottomInsetHeight())
+            ScreenMetrics(
+                metrics.widthPixels, metrics.heightPixels, statusBarHeight(),
+                maxOf(bottomInsetHeight(), navigationBarHeight())
+            )
         }
     }
 
@@ -783,6 +802,8 @@ class FloatingOverlayService : Service() {
 
     /**
      * API 26~29 폴백: 보이는 표시 영역(getWindowVisibleDisplayFrame) 축소분으로 IME 높이를 추정한다.
+     * screenMetrics() 의 bottomInset 이 실제 내비게이션 바 높이이므로
+     * 키보드가 없으면 0, 키보드가 있으면 내비바 높이를 제외한 IME 높이만 돌려준다.
      * API 30+ 에서는 IME 인셋이 정확하므로 0을 돌려 인셋 값을 그대로 쓰게 한다.
      */
     private fun visibleFrameImeHeight(view: View): Int {

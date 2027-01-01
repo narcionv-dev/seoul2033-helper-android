@@ -74,9 +74,23 @@ app/src/test/java/...           JUnit 단위 테스트 (픽스처 대조·검색
 - Back 은 오버레이 창이 실제로 포커스를 가진 동안에만 소비(그 외에는 게임의 Back 유지)
 - Android 12+ untrusted-overlay 터치 제한은 존중하며 우회하지 않는다
 
+### 화면 인셋·회전·IME 처리 (API별 동작)
+
+- **API 30+**: `WindowMetrics`의 `statusBars|displayCutout`·`navigationBars` 인셋으로 상태바·내비게이션바·좌우 컷아웃을 계산하고, IME 높이는 `WindowInsetsCompat.Type.ime()` 인셋이 가시 상태일 때 그 값을 그대로 쓴다.
+- **API 26~29 내비게이션 바 높이**: `resources.displayMetrics` + `status_bar_height`·`navigation_bar_height` 시스템 dimen 으로 화면 크기와 인셋을 계산한다(제스처 내비 ~24dp, 3버튼 내비 ~48dp). 고정 `dp(16)` 이 아니라 실제 내비게이션 바 높이를 하단 인셋으로 쓰므로, 키보드가 없을 때 내비바 높이만큼 줄어든 영역을 키보드로 오인하지 않는다.
+- **API 26~29 `getWindowVisibleDisplayFrame` 폴백**: 오버레이 창에는 IME 인셋 콜백이 오지 않거나 창이 리사이즈되지 않는 기기가 있어, `View.getWindowVisibleDisplayFrame`의 bottom 축소분으로 IME 높이를 추정한다(`OverlayConfig.imeHeightFromVisibleFrame`).
+  - 축소분이 내비게이션 바 높이 이하이면 키보드 없음 → IME 높이 0.
+  - 키보드가 있으면 축소분에서 내비게이션 바 높이를 뺀 값만 IME 높이로 쓴다(내비바 높이 중복 가산 없음).
+  - 포커스 요청 뒤 250ms·700ms·1500ms 지연 확인으로 늦게 뜨는 키보드도 다시 읽고, 포커스 해제(`버블로`/Back/Done) 때 IME 높이를 0으로 되돌려 카드 위치·높이를 복원한다.
+- **가로 컷아웃 한계**: `DisplayCutout`은 API 28부터 제공된다. API 28~29는 `defaultDisplay.cutout`의 `safeInsetLeft/Right`로 좌우 컷아웃을 반영하지만, **API 26~27은 컷아웃 API 자체가 없어 가로 컷아웃 인셋을 0으로 둔다(알려진 한계)**.
+- **회전**: `onConfigurationChanged`에서 버블은 저장된 비율로 새 화면 기준 재배치하고, 카드는 **회전 전 IME 높이를 0으로 리셋**한 뒤 새 화면 기준으로 너비·높이를 다시 계산한다. 이어서 `requestApplyInsets`를 다시 요청하고 API 26~29용 지연 확인도 다시 걸어 키보드가 떠 있는 채로 회전해도 새 방향에서 IME 높이를 다시 읽어 반영한다.
+
 ### 아직 실제 기기에서 검증하지 않은 것
 
-- 실제 Samsung 기기에서의 한글 IME/포커스 전환 (이 개발 환경에는 기기가 없음)
+- 실제 Samsung 기기에서의 한글 IME/포커스 전환 — 삼성 한글 키보드 IME 인셋과 카드 이동·높이 축소 (이 개발 환경에는 기기가 없음)
+- API 26~29 기기의 `getWindowVisibleDisplayFrame` IME 폴백 (제스처·3버튼 내비게이션 바 높이 인식, 키보드 표시/숨김 전환)
+- API 26~27 가로 컷아웃(컷아웃 API 미지원으로 인셋 0 처리) 및 API 28~29 가로 컷아웃에서의 버블 위치
+- 회전 + 키보드 표시 조합(회전 시 IME 높이 리셋과 새 방향 재계산)
 - Android 13+ 알림 허용/거부 시 알림바 중지 액션 가시성
 - Android 12+ untrusted-overlay 제한 하에서의 게임 터치 전달
 - 설치/실행 (로컬에 Android SDK/Java 가 없어 GitHub Actions CI 빌드 산출물로만 확인)
