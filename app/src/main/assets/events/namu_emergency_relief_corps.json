@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "id": "namu_emergency_relief_corps",
+  "event": {
+    "title": "응급구호단",
+    "keywords": [
+      "응급구호단",
+      "치료를 받는다",
+      "약을 산다",
+      "응급처치"
+    ],
+    "source": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+    "version": null,
+    "checked_at": "2027-01-01"
+  },
+  "choices": [
+    {
+      "label": "치료를 받는다",
+      "requires": [
+        {
+          "type": "gadget",
+          "name": "돈"
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "돈을 내고 체력 1칸을 회복하며 감기·감염·두통·출혈이 사라진다.",
+          "gain": [
+            "체력"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": [
+            "돈",
+            "감기/감염/두통/출혈 (해제)"
+          ]
+        },
+        "next": {
+          "success": "1번 단계로 이동",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "약을 산다",
+      "requires": [
+        {
+          "type": "gadget",
+          "name": "돈"
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "돈을 내고 의약품을 사며 확률로 1번 단계로 간다.",
+          "gain": [
+            "의약품"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": [
+            "돈"
+          ]
+        },
+        "next": {
+          "success": "확률적으로 1번 단계로 이동",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "지나간다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "끝난다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "next": {
+          "success": "종료",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "에이, 서울에 환자는 널려 있을걸요.",
+      "requires": [
+        {
+          "type": "ability",
+          "name": "교섭"
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "응급처치를 배운다.",
+          "gain": [
+            "응급처치"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    }
+  ]
+}

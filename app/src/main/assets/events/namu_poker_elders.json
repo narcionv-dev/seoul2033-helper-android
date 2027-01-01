@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "id": "namu_poker_elders",
+  "event": {
+    "title": "노인들과 포커",
+    "keywords": [
+      "포커",
+      "카드놀이",
+      "게임 실력",
+      "블러핑"
+    ],
+    "source": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+    "version": null,
+    "checked_at": "2027-01-01"
+  },
+  "choices": [
+    {
+      "label": "한번 붙어봅시다",
+      "requires": [
+        {
+          "type": "gadget",
+          "name": "돈"
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "돈을 걸고 포커를 한다. 승리 시 돈(경우에 따라 멘탈도), 패배 시 돈(경우에 따라 체력도)을 잃는다. 승리하면 확률적으로 후속 인카운터가 발생한다.",
+          "gain": [
+            "돈 (승리 시)"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": [
+            "돈 (패배 시)"
+          ]
+        },
+        "next": {
+          "success": "승리 시 확률적으로 후속 인카운터 발생",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "그냥 간다.",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "끝난다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "next": {
+          "success": "종료",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "정석적인 플레이!",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "게임 실력 보유 시 승리하고 게임 실력을 얻는다.",
+          "gain": [
+            "게임 실력"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "블러핑 위주의 플레이!",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "순수한 얼굴 또는 능숙한 거짓말 보유 시 승리하고 능숙한 거짓말을 얻는다.",
+          "gain": [
+            "능숙한 거짓말"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "반칙과 속임수 플레이!",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "손재주 또는 마술 보유 시 승리하고 마술이나 손재주를 얻는다.",
+          "gain": [
+            "마술 또는 손재주"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    }
+  ]
+}

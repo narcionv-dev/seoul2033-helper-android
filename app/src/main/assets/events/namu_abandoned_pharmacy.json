@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "id": "namu_abandoned_pharmacy",
+  "event": {
+    "title": "악취 나는 약국",
+    "keywords": [
+      "약국",
+      "악취",
+      "방독면",
+      "로망",
+      "지도 조각"
+    ],
+    "source": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+    "version": null,
+    "checked_at": "2027-01-01"
+  },
+  "choices": [
+    {
+      "label": "참고 들어간다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "멘탈이 줄고 의약품·항생제 2개·붕대 3개 중 하나를 얻어 2번 단계로 간다.",
+          "gain": [
+            "의약품/항생제 × 2/붕대 × 3 중 하나"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": [
+            "멘탈"
+          ]
+        },
+        "next": {
+          "success": "2번 단계로 이동",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "방독면을 쓴다",
+      "requires": [
+        {
+          "type": "gadget",
+          "name": "방독면"
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "붕대·의약품 등 약품을 얻어 2번 단계로 간다.",
+          "gain": [
+            "붕대, 의약품 등"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "next": {
+          "success": "2번 단계로 이동",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "당장 빠져나온다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "끝난다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "next": {
+          "success": "종료",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "악취의 원인을 조사해본다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "로망과 지도 조각을 얻고 후속 인카운터가 발생한다. 방독면이 없으면 멘탈도 준다.",
+          "gain": [
+            "로망",
+            "지도 조각"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": [
+            "멘탈 (방독면 미보유 시)"
+          ]
+        },
+        "next": {
+          "success": "후속 인카운터 발생",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    }
+  ]
+}

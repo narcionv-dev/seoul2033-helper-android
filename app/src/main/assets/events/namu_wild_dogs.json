@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "id": "namu_wild_dogs",
+  "event": {
+    "title": "굶은 들개 무리",
+    "keywords": [
+      "들개",
+      "나무 위로 올라간다",
+      "풀숲 속에 숨는다",
+      "총으로 쏜다"
+    ],
+    "source": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+    "version": null,
+    "checked_at": "2027-01-01"
+  },
+  "choices": [
+    {
+      "label": "나무 위로 올라간다.",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "날렵함 보유 시 나무 후속 단계로 가고, 미보유 시 체력을 잃고 종료되거나 날렵함을 얻어 후속으로 간다.",
+          "gain": [
+            "날렵함 (확률)"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": [
+            "체력 (확률)"
+          ]
+        },
+        "next": {
+          "success": "2번 단계 또는 종료",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "풀숲 속에 숨는다.",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "고양이·은신술 보유 시 종료되고, 미보유 시 체력을 잃거나 은신술을 얻고 종료된다.",
+          "gain": [
+            "은신술 (확률)"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": [
+            "체력 (확률)"
+          ]
+        },
+        "next": {
+          "success": "종료",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "총으로 쏜다.",
+      "requires": [
+        {
+          "type": "gadget",
+          "name": "총"
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "사격술 보유 여부에 따라 돈·생고기·사격술 등을 얻거나 체력을 잃는다.",
+          "gain": [
+            "돈",
+            "생고기",
+            "사격술"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": [
+            "체력 (실패 시)"
+          ]
+        },
+        "next": {
+          "success": "3번 단계 또는 종료",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    }
+  ]
+}

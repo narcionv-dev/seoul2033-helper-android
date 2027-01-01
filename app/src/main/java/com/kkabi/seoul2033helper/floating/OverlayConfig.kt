@@ -54,14 +54,18 @@ object OverlayConfig {
         screenWidth: Int,
         screenHeight: Int,
         topInset: Int,
-        bottomInset: Int
+        bottomInset: Int,
+        leftInset: Int = 0,
+        rightInset: Int = 0
     ): UsableArea {
         val safeWidth = viewWidth.coerceAtLeast(0)
         val safeHeight = viewHeight.coerceAtLeast(0)
-        val maxX = (screenWidth - safeWidth).coerceAtLeast(0)
+        // 가로 화면의 좌우 컷아웃(카메라 홀 등)도 사용 가능 영역에서 제외한다.
+        val minX = leftInset.coerceAtLeast(0)
+        val maxX = (screenWidth - rightInset.coerceAtLeast(0) - safeWidth).coerceAtLeast(minX)
         val minY = topInset.coerceAtLeast(0)
         val maxY = (screenHeight - bottomInset.coerceAtLeast(0) - safeHeight).coerceAtLeast(minY)
-        return UsableArea(minX = 0, maxX = maxX, minY = minY, maxY = maxY)
+        return UsableArea(minX = minX, maxX = maxX, minY = minY, maxY = maxY)
     }
 
     /**
@@ -76,9 +80,11 @@ object OverlayConfig {
         screenWidth: Int,
         screenHeight: Int,
         topInset: Int,
-        bottomInset: Int
+        bottomInset: Int,
+        leftInset: Int = 0,
+        rightInset: Int = 0
     ): Pair<Int, Int> {
-        val area = usableArea(viewWidth, viewHeight, screenWidth, screenHeight, topInset, bottomInset)
+        val area = usableArea(viewWidth, viewHeight, screenWidth, screenHeight, topInset, bottomInset, leftInset, rightInset)
         return x.coerceIn(area.minX, area.maxX) to y.coerceIn(area.minY, area.maxY)
     }
 
@@ -98,10 +104,12 @@ object OverlayConfig {
         screenWidth: Int,
         screenHeight: Int,
         topInset: Int,
-        bottomInset: Int
+        bottomInset: Int,
+        leftInset: Int = 0,
+        rightInset: Int = 0
     ): Pair<Float, Float> {
-        val area = usableArea(viewWidth, viewHeight, screenWidth, screenHeight, topInset, bottomInset)
-        val (cx, cy) = clampPosition(x, y, viewWidth, viewHeight, screenWidth, screenHeight, topInset, bottomInset)
+        val area = usableArea(viewWidth, viewHeight, screenWidth, screenHeight, topInset, bottomInset, leftInset, rightInset)
+        val (cx, cy) = clampPosition(x, y, viewWidth, viewHeight, screenWidth, screenHeight, topInset, bottomInset, leftInset, rightInset)
         val spanX = area.maxX - area.minX
         val spanY = area.maxY - area.minY
         val rx = if (spanX > 0) (cx - area.minX).toFloat() / spanX.toFloat() else 0f
@@ -121,13 +129,15 @@ object OverlayConfig {
         screenWidth: Int,
         screenHeight: Int,
         topInset: Int,
-        bottomInset: Int
+        bottomInset: Int,
+        leftInset: Int = 0,
+        rightInset: Int = 0
     ): Pair<Int, Int>? {
         if (!isValidRatio(rx) || !isValidRatio(ry)) return null
-        val area = usableArea(viewWidth, viewHeight, screenWidth, screenHeight, topInset, bottomInset)
+        val area = usableArea(viewWidth, viewHeight, screenWidth, screenHeight, topInset, bottomInset, leftInset, rightInset)
         val x = area.minX + ((area.maxX - area.minX) * rx!!).roundToInt()
         val y = area.minY + ((area.maxY - area.minY) * ry!!).roundToInt()
-        return clampPosition(x, y, viewWidth, viewHeight, screenWidth, screenHeight, topInset, bottomInset)
+        return clampPosition(x, y, viewWidth, viewHeight, screenWidth, screenHeight, topInset, bottomInset, leftInset, rightInset)
     }
 
     /**
@@ -143,10 +153,12 @@ object OverlayConfig {
         topInset: Int,
         bottomInset: Int,
         defaultX: Int,
-        defaultY: Int
+        defaultY: Int,
+        leftInset: Int = 0,
+        rightInset: Int = 0
     ): Pair<Int, Int> {
-        return ratioToPosition(rx, ry, viewWidth, viewHeight, screenWidth, screenHeight, topInset, bottomInset)
-            ?: clampPosition(defaultX, defaultY, viewWidth, viewHeight, screenWidth, screenHeight, topInset, bottomInset)
+        return ratioToPosition(rx, ry, viewWidth, viewHeight, screenWidth, screenHeight, topInset, bottomInset, leftInset, rightInset)
+            ?: clampPosition(defaultX, defaultY, viewWidth, viewHeight, screenWidth, screenHeight, topInset, bottomInset, leftInset, rightInset)
     }
 
     /**
@@ -167,6 +179,51 @@ object OverlayConfig {
         val bottom = maxOf(bottomInset.coerceAtLeast(0), imeHeight.coerceAtLeast(0)) + extraMargin.coerceAtLeast(0)
         val maxY = (screenHeight - bottom - cardHeight.coerceAtLeast(0)).coerceAtLeast(minY)
         return desiredY.coerceIn(minY, maxY)
+    }
+
+    /**
+     * 현재 화면·IME 상태에서 카드가 쓸 수 있는 높이(px).
+     * 회전(가로)이나 키보드 표시 중에는 최대 높이보다 줄여 카드 하단이 화면·키보드 밖으로 나가지 않게 한다.
+     * 공간이 최소 높이보다 작으면 최소 높이를 유지한다(검색창·버튼은 보여야 하므로).
+     */
+    fun cardHeightFor(
+        screenHeight: Int,
+        topInset: Int,
+        bottomInset: Int,
+        imeHeight: Int,
+        maxCardHeight: Int,
+        minCardHeight: Int,
+        extraMargin: Int = 0
+    ): Int {
+        val bottom = maxOf(bottomInset.coerceAtLeast(0), imeHeight.coerceAtLeast(0))
+        val available = screenHeight - topInset.coerceAtLeast(0) - bottom - extraMargin.coerceAtLeast(0)
+        return minOf(maxCardHeight.coerceAtLeast(0), available)
+            .coerceAtLeast(minOf(minCardHeight.coerceAtLeast(0), maxCardHeight.coerceAtLeast(0)))
+    }
+
+    /** 좌우 컷아웃을 제외한 카드 너비(px). */
+    fun cardWidthFor(
+        screenWidth: Int,
+        leftInset: Int,
+        rightInset: Int,
+        maxCardWidth: Int,
+        minCardWidth: Int,
+        extraMargin: Int = 0
+    ): Int {
+        val available = screenWidth - leftInset.coerceAtLeast(0) - rightInset.coerceAtLeast(0) -
+            extraMargin.coerceAtLeast(0)
+        return minOf(maxCardWidth.coerceAtLeast(0), available)
+            .coerceAtLeast(minOf(minCardWidth.coerceAtLeast(0), maxCardWidth.coerceAtLeast(0)))
+    }
+
+    /**
+     * API 26~29 폴백: getWindowVisibleDisplayFrame 의 bottom 으로 IME 높이를 추정한다.
+     * 보이는 영역이 내비게이션 인셋만큼만 줄었으면 키보드가 없는 것으로 본다.
+     */
+    fun imeHeightFromVisibleFrame(screenHeight: Int, visibleBottom: Int, bottomInset: Int): Int {
+        if (screenHeight <= 0 || visibleBottom <= 0) return 0
+        val hidden = (screenHeight - visibleBottom).coerceAtLeast(0)
+        return if (hidden <= bottomInset.coerceAtLeast(0)) 0 else hidden
     }
 }
 

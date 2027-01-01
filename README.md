@@ -29,7 +29,7 @@ scripts/
   check_manifest.py             Manifest 정적 검증 (금지 권한·구성요소, specialUse property, 리시버 금지)
 app/src/main/
   AndroidManifest.xml           SYSTEM_ALERT_WINDOW·FOREGROUND_SERVICE·FOREGROUND_SERVICE_SPECIAL_USE·POST_NOTIFICATIONS 만
-  assets/events/*.json          사건 1개 = 파일 1개 (나무위키 서울 2033 랜덤 인카운터 1차 실데이터 16건)
+  assets/events/*.json          사건 1개 = 파일 1개 (나무위키 서울 2033 랜덤 인카운터 실데이터 46건)
   java/com/kkabi/seoul2033helper/
     data/       Models · EventSchemaValidator(Draft 2020-12 동등 규칙 + 날짜 format) · EventParser · EventLoader · EventRepository
     search/     TextNormalizer · SearchIndex(사건명·keywords·선택지 label 정확/부분) · RecentSearchStore(최대 10) · FavoriteStore
@@ -56,12 +56,12 @@ app/src/test/java/...           JUnit 단위 테스트 (픽스처 대조·검색
 - `guide` 숫자가 없으면 가중 추정 숫자를 표시하지 않는다. 시도 0회이면 `weighted = p0` 이며 "공략 기준 기반 가중 추정 · 직접 기록 0회"로 표시하고 실측률은 표시하지 않는다.
 - 기록 필드: 선택지 키(event.id + choice.label), 게임 버전, 당시 requires[] 이름·레벨 스냅샷, 결과(success/failure), 기록 시각(+로컬 행 핸들 recordId).
 
-## 수동 플로팅 참고창 (v4 필수 4가지, 기본값 OFF)
+## 수동 플로팅 참고창 (필수 4가지, 기본값 OFF)
 
 1. 드래그 가능한 버블(위치 기기에 저장·복원, 화면 밖으로 완전히 사라지지 않게 보정, 강제 스냅 없음)
 2. 미니 사건 검색 (사건명·keywords·선택지 label)
 3. 선택지 요약 (필요 조건 / 확률 구분 / 결과 요약 / 출처)
-4. 닫기 — 카드의 `닫기` 버튼 + 알림바 `중지` 액션 (`WindowManager.removeViewImmediate` 안전 해제)
+4. 닫기 — 카드의 `버블로`(카드만 접기) / `전체 끄기`(서비스 중지) 버튼 + 알림바 `중지` 액션 (`WindowManager.removeViewImmediate` 안전 해제)
 
 안전 규칙:
 
@@ -70,7 +70,7 @@ app/src/test/java/...           JUnit 단위 테스트 (픽스처 대조·검색
 - 기본값 OFF. 재부팅/프로세스 재시작 뒤 자동 시작 없음(`START_NOT_STICKY`, enabled 상태 저장 안 함, 위치만 저장)
 - `onResume` 때 오버레이 권한 재확인, 권한이 사라졌으면 서비스 중지·표시 해제. 중복 시작 방지
 - 창 bounds 는 버블(56dp) 또는 카드(고정 크기, 최대 320dp×420dp) 영역만 — 전체화면 투명 창·scrim 없음
-- 기본 `FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL`. 검색 입력을 실제로 받을 때만 `FLAG_NOT_FOCUSABLE` 를 잠시 해제하고, 포커스 해제/키보드 닫기/접기/닫기 때 즉시 복원
+- 기본 `FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL`. 검색 입력을 실제로 받을 때만 `FLAG_NOT_FOCUSABLE` 를 잠시 해제하고, 포커스 해제/키보드 닫기/버블로/전체 끄기 때 즉시 복원
 - Back 은 오버레이 창이 실제로 포커스를 가진 동안에만 소비(그 외에는 게임의 Back 유지)
 - Android 12+ untrusted-overlay 터치 제한은 존중하며 우회하지 않는다
 
@@ -105,9 +105,9 @@ python3 scripts/check_manifest.py app/src/main/AndroidManifest.xml
 # 산출물: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## 데이터 안내 (나무위키 1차 실데이터 16건)
+## 데이터 안내 (나무위키 실데이터 46건)
 
-`app/src/main/assets/events/*.json` 16개는 나무위키 문서를 2026-12-31에 확인해 옮긴 **1차 실데이터**다.
+`app/src/main/assets/events/*.json` 46개는 나무위키 문서를 확인해 옮긴 **실데이터**다(1차 16건 2026-12-31 확인, 2차 30건 2027-01-01 확인).
 
 - 출처(1차): [서울 2033/랜덤 인카운터/기본 인카운터](https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0) (최근 수정 2026-12-30) 15건 + [서울 2033/랜덤 인카운터/주요 스토리 인카운터](https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EC%A3%BC%EC%9A%94%20%EC%8A%A4%ED%86%A0%EB%A6%AC%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0) (최근 수정 2026-12-04) 1건.
 - `chance.displayed`는 게임 화면 표시 확률이 명시된 자료가 없어 모두 `null`이다.
@@ -116,6 +116,7 @@ python3 scripts/check_manifest.py app/src/main/AndroidManifest.xml
 - `selectable`은 위키에 초록/빨강 표시가 문서화돼 있지 않아 전부 `unknown`이다.
 - `chance.measured`는 직접 실측값이 없어 모두 `{"rate": null, "samples": 0}`이다.
 - 공략 문구는 길게 옮기지 않고 짧게 요약했다.
+- `outcome.next`에 성공/실패 뒤 다음 루트(후속 단계·사건·종료)를 출처에서 확인된 것만 적고, 확인 못 한 건 `미확인`으로 표시한다. 확률 숫자가 출처에 없는 선택지는 추정하지 않고 `미확인`으로 둔다.
 
 샘플(가짜 수치) 3개는 앱 화면에 섞이지 않도록 자산에서 제거하고, 가중 추정·검색 단위 테스트용으로만
 `app/src/test/resources/sample-events/` 에 남겼다.
