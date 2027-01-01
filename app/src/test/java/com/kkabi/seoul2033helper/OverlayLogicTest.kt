@@ -523,4 +523,37 @@ class OverlayLogicTest {
         assertTrue(text.contains("text = \"전체 끄기\""))
         assertTrue(text.contains("contentDescription = \"전체 끄기 — 플로팅 참고창 서비스 중지 및 모든 창 제거\""))
     }
+
+    @Test
+    fun api26to29VisibleFrameFallbackResyncsOnGlobalLayoutWithChangeGuard() {
+        val serviceFile = File(TestData.root, "app/src/main/java/com/kkabi/seoul2033helper/floating/FloatingOverlayService.kt")
+        val text = serviceFile.readText()
+        // 키보드 자체 숨김 버튼(⌄)으로 닫힌 경우를 잡기 위한 레이아웃 변화 리스너
+        assertTrue(text.contains("ViewTreeObserver.OnGlobalLayoutListener"))
+        assertTrue(text.contains("addOnGlobalLayoutListener"))
+        assertTrue(text.contains("removeOnGlobalLayoutListener"))
+        // 계산값이 현재 적용 중인 높이와 다를 때만 applyImeInset 호출(무한 레이아웃 루프 방지)
+        assertTrue(
+            Regex("""if\s*\(\s*imeHeight\s*!=\s*imeHeightPx\s*\)\s*applyImeInset\(imeHeight\)""").containsMatchIn(text)
+        )
+        // API 30+ 는 IME 인셋을 그대로 쓰므로 API 26~29 에서만 리스너를 단다
+        val attachBody = text.substringAfter("private fun attachImeLayoutListener(")
+            .substringBefore("private fun detachImeLayoutListener()")
+        assertTrue(attachBody.contains("Build.VERSION.SDK_INT >= Build.VERSION_CODES.R"))
+        assertTrue("attachImeLayoutListener 에서 리스너 등록", attachBody.contains("observer.addOnGlobalLayoutListener(listener)"))
+        val detachBody = text.substringAfter("private fun detachImeLayoutListener()")
+            .substringBefore("private fun visibleFrameImeHeight(")
+        assertTrue("detachImeLayoutListener 에서 리스너 해제", detachBody.contains("observer.removeOnGlobalLayoutListener(listener)"))
+        // 리스너 해제 지점: 카드 제거(hideCard)·포커스 해제(releaseSearchFocus)·서비스 종료(stopOverlay/onDestroy)
+        val showBody = text.substringAfter("private fun showCard()").substringBefore("private fun applyImeInset(")
+        assertTrue("showCard 에서 리스너 등록", showBody.contains("attachImeLayoutListener(card)"))
+        val hideBody = text.substringAfter("private fun hideCard()").substringBefore("private fun removeWindowSafe(")
+        assertTrue("hideCard 에서 리스너 해제", hideBody.contains("detachImeLayoutListener()"))
+        val releaseBody = text.substringAfter("private fun releaseSearchFocus()").substringBefore("private fun hideKeyboard()")
+        assertTrue("releaseSearchFocus 에서 리스너 해제", releaseBody.contains("detachImeLayoutListener()"))
+        val stopBody = text.substringAfter("private fun stopOverlay()").substringBefore("override fun onDestroy()")
+        assertTrue("stopOverlay 에서 리스너 해제", stopBody.contains("detachImeLayoutListener()"))
+        val destroyBody = text.substringAfter("override fun onDestroy()").substringBefore("companion object")
+        assertTrue("onDestroy 에서 리스너 해제", destroyBody.contains("detachImeLayoutListener()"))
+    }
 }

@@ -82,6 +82,7 @@ app/src/test/java/...           JUnit 단위 테스트 (픽스처 대조·검색
   - 축소분이 내비게이션 바 높이 이하이면 키보드 없음 → IME 높이 0.
   - 키보드가 있으면 축소분에서 내비게이션 바 높이를 뺀 값만 IME 높이로 쓴다(내비바 높이 중복 가산 없음).
   - 포커스 요청 뒤 250ms·700ms·1500ms 지연 확인으로 늦게 뜨는 키보드도 다시 읽고, 포커스 해제(`버블로`/Back/Done) 때 IME 높이를 0으로 되돌려 카드 위치·높이를 복원한다.
+  - API 26~29에서는 카드 뷰의 `ViewTreeObserver.OnGlobalLayoutListener`로 레이아웃이 바뀔 때마다 `visibleFrameImeHeight()`를 다시 계산해, **검색 포커스가 남은 채 키보드 자체 숨김 버튼(⌄)만 눌러 닫은 경우**에도 카드를 원래 위치·높이로 복원한다(계산값이 적용 중인 `imeHeightPx`와 다를 때만 `applyImeInset()` 호출, 리스너는 카드 제거·`releaseSearchFocus`·서비스 종료 때 해제). 실기기 미검증.
 - **가로 컷아웃 한계**: `DisplayCutout`은 API 28부터 제공된다. API 28~29는 `defaultDisplay.cutout`의 `safeInsetLeft/Right`로 좌우 컷아웃을 반영하지만, **API 26~27은 컷아웃 API 자체가 없어 가로 컷아웃 인셋을 0으로 둔다(알려진 한계)**.
 - **회전**: `onConfigurationChanged`에서 버블은 저장된 비율로 새 화면 기준 재배치하고, 카드는 **회전 전 IME 높이를 0으로 리셋**한 뒤 새 화면 기준으로 너비·높이를 다시 계산한다. 이어서 `requestApplyInsets`를 다시 요청하고 API 26~29용 지연 확인도 다시 걸어 키보드가 떠 있는 채로 회전해도 새 방향에서 IME 높이를 다시 읽어 반영한다.
 
