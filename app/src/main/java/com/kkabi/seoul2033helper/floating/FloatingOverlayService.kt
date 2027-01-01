@@ -219,11 +219,26 @@ class FloatingOverlayService : Service() {
 
     private fun bottomInsetHeight(): Int = dp(16)
 
+    /**
+     * API 26~29 에서 쓰는 실제 내비게이션 바 높이. 시스템 dimen 을 읽고, 없으면 3버튼 기본값(48dp)으로 둔다.
+     * 고정 dp(16) 대신 이 값을 써야 키보드가 없을 때 보이는 영역 축소분을 IME 로 오인하지 않는다.
+     */
+    private fun navigationBarHeight(): Int {
+        return try {
+            val id = resources.getIdentifier("navigation_bar_height", "dimen", "android")
+            if (id > 0) resources.getDimensionPixelSize(id) else dp(48)
+        } catch (e: Exception) {
+            dp(48)
+        }
+    }
+
     private data class ScreenMetrics(
         val width: Int,
         val height: Int,
         val topInset: Int,
-        val bottomInset: Int
+        val bottomInset: Int,
+        val leftInset: Int = 0,
+        val rightInset: Int = 0
     )
 
     /**
@@ -236,23 +251,51 @@ class FloatingOverlayService : Service() {
                 val wm = windowManager.currentWindowMetrics
                 val bounds = wm.bounds
                 val insets = wm.windowInsets
-                val top = insets.getInsetsIgnoringVisibility(
+                val systemInsets = insets.getInsetsIgnoringVisibility(
                     WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()
-                ).top
+                )
                 val navBottom = insets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom
                 ScreenMetrics(
                     width = bounds.width(),
                     height = bounds.height(),
-                    topInset = maxOf(top, statusBarHeight()),
-                    bottomInset = maxOf(bottomInsetHeight(), navBottom)
+                    topInset = maxOf(systemInsets.top, statusBarHeight()),
+                    bottomInset = maxOf(bottomInsetHeight(), navBottom),
+                    // 가로 화면 좌우 컷아웃(카메라 홀)도 제외한다.
+                    leftInset = systemInsets.left,
+                    rightInset = systemInsets.right
                 )
             } else {
                 val metrics = resources.displayMetrics
-                ScreenMetrics(metrics.widthPixels, metrics.heightPixels, statusBarHeight(), bottomInsetHeight())
+                val (cutoutLeft, cutoutRight) = legacyCutoutInsets()
+                // 내비게이션 바 높이를 실제 값으로 반영한다(제스처 ~24dp, 3버튼 ~48dp).
+                // 키보드 없음/있음 판정과 카드 이동이 내비바 높이를 IME 로 오인하거나 중복 가산하지 않게 한다.
+                val navBottom = maxOf(bottomInsetHeight(), navigationBarHeight())
+                ScreenMetrics(
+                    metrics.widthPixels, metrics.heightPixels, statusBarHeight(), navBottom,
+                    leftInset = cutoutLeft, rightInset = cutoutRight
+                )
             }
         } catch (e: Exception) {
             val metrics = resources.displayMetrics
-            ScreenMetrics(metrics.widthPixels, metrics.heightPixels, statusBarHeight(), bottomInsetHeight())
+            ScreenMetrics(
+                metrics.widthPixels, metrics.heightPixels, statusBarHeight(),
+                maxOf(bottomInsetHeight(), navigationBarHeight())
+            )
+        }
+    }
+
+    /**
+     * API 26~29 가로 컷아웃 좌우 인셋. DisplayCutout 은 API 28 부터 있어 28~29 만 읽고,
+     * 26~27 은 컷아웃 API 자체가 없어 0으로 둔다(알려진 한계).
+     */
+    private fun legacyCutoutInsets(): Pair<Int, Int> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return 0 to 0
+        return try {
+            @Suppress("DEPRECATION")
+            val cutout = windowManager.defaultDisplay?.cutout
+            (cutout?.safeInsetLeft ?: 0) to (cutout?.safeInsetRight ?: 0)
+        } catch (e: Exception) {
+            0 to 0
         }
     }
 
@@ -281,11 +324,11 @@ class FloatingOverlayService : Service() {
         val (x, y) = OverlayConfig.restorePosition(
             savedRx, savedRy, size, size,
             metrics.width, metrics.height, metrics.topInset, metrics.bottomInset,
-            defaultX, defaultY
+            defaultX, defaultY, metrics.leftInset, metrics.rightInset
         )
         val (rx, ry) = OverlayConfig.positionToRatio(
             x, y, size, size,
-            metrics.width, metrics.height, metrics.topInset, metrics.bottomInset
+            metrics.width, metrics.height, metrics.topInset, metrics.bottomInset, metrics.leftInset, metrics.rightInset
         )
         bubbleRatioX = rx
         bubbleRatioY = ry
@@ -373,7 +416,7 @@ class FloatingOverlayService : Service() {
         return OverlayConfig.clampPosition(
             x, y, vw, vh,
             metrics.width, metrics.height,
-            metrics.topInset, metrics.bottomInset
+            metrics.topInset, metrics.bottomInset, metrics.leftInset, metrics.rightInset
         )
     }
 
@@ -443,7 +486,7 @@ class FloatingOverlayService : Service() {
         val (vw, vh) = screenBoundsFor(view)
         val (rx, ry) = OverlayConfig.positionToRatio(
             params.x, params.y, vw, vh,
-            metrics.width, metrics.height, metrics.topInset, metrics.bottomInset
+            metrics.width, metrics.height, metrics.topInset, metrics.bottomInset, metrics.leftInset, metrics.rightInset
         )
         bubbleRatioX = rx
         bubbleRatioY = ry
@@ -474,9 +517,12 @@ class FloatingOverlayService : Service() {
         val screenH = metrics.height
         val top = metrics.topInset
         val bottom = metrics.bottomInset
-        val cardWidth = minOf(dp(320), screenW - dp(16)).coerceAtLeast(dp(240))
-        val availableHeight = (screenH - top - bottom - dp(24)).coerceAtLeast(dp(240))
-        val cardHeight = minOf(dp(420), availableHeight)
+        val cardWidth = OverlayConfig.cardWidthFor(
+            screenW, metrics.leftInset, metrics.rightInset, dp(320), dp(240), dp(16)
+        )
+        val cardHeight = OverlayConfig.cardHeightFor(
+            screenH, top, bottom, imeHeightPx, dp(420), dp(240), dp(24)
+        )
 
         val card = buildCardView(cardWidth, cardHeight)
         val params = newOverlayParams(cardWidth, cardHeight)
@@ -488,7 +534,7 @@ class FloatingOverlayService : Service() {
             bubbleY - cardHeight - dp(8)
         }
         val (x, y) = OverlayConfig.clampPosition(
-            bubbleX, preferredY, cardWidth, cardHeight, screenW, screenH, top, bottom
+            bubbleX, preferredY, cardWidth, cardHeight, screenW, screenH, top, bottom, metrics.leftInset, metrics.rightInset
         )
         params.x = x
         params.y = y
@@ -509,7 +555,7 @@ class FloatingOverlayService : Service() {
             val m = screenMetrics()
             val (vw, vh) = screenBoundsFor(card)
             val (cx, baseY) = OverlayConfig.clampPosition(
-                p.x, cardBaseY, vw, vh, m.width, m.height, m.topInset, m.bottomInset
+                p.x, cardBaseY, vw, vh, m.width, m.height, m.topInset, m.bottomInset, m.leftInset, m.rightInset
             )
             cardBaseY = baseY
             val cy = OverlayConfig.cardYForIme(
@@ -522,13 +568,14 @@ class FloatingOverlayService : Service() {
             }
         }
         // IME 인셋: 오버레이 창은 키보드가 창을 자동으로 밀어 주지 않으므로 인셋 높이만큼 카드를 위로 옮긴다.
-        ViewCompat.setOnApplyWindowInsetsListener(card) { _, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(card) { view, insets ->
             val imeHeight = if (insets.isVisible(WindowInsetsCompat.Type.ime())) {
                 insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             } else {
                 0
             }
-            applyImeInset(imeHeight)
+            // API 26~29 에서는 오버레이 창에 IME 인셋이 오지 않을 수 있어 visible frame 으로 폴백한다.
+            applyImeInset(if (imeHeight > 0) imeHeight else visibleFrameImeHeight(view))
             insets
         }
         ViewCompat.requestApplyInsets(card)
@@ -542,16 +589,22 @@ class FloatingOverlayService : Service() {
         val params = cardParams ?: return
         if (!cardAdded) return
         val m = screenMetrics()
-        val (vw, vh) = screenBoundsFor(card)
+        val (vw, _) = screenBoundsFor(card)
+        // 키보드 위 공간에 맞게 카드 높이를 줄이고, 키보드가 내려가면 원래 높이로 되돌린다.
+        val targetHeight = OverlayConfig.cardHeightFor(
+            m.height, m.topInset, m.bottomInset, imeHeightPx, dp(420), dp(240), dp(24)
+        )
         val baseY = OverlayConfig.clampPosition(
-            params.x, cardBaseY, vw, vh, m.width, m.height, m.topInset, m.bottomInset
+            params.x, cardBaseY, vw, targetHeight, m.width, m.height,
+            m.topInset, m.bottomInset, m.leftInset, m.rightInset
         ).second
         cardBaseY = baseY
         val targetY = OverlayConfig.cardYForIme(
-            baseY, vh, m.height, imeHeightPx, m.topInset, m.bottomInset, dp(8)
+            baseY, targetHeight, m.height, imeHeightPx, m.topInset, m.bottomInset, dp(8)
         )
-        if (params.y != targetY) {
+        if (params.y != targetY || params.height != targetHeight) {
             params.y = targetY
+            params.height = targetHeight
             updateWindowSafe(card, params)
         }
     }
@@ -691,6 +744,7 @@ class FloatingOverlayService : Service() {
                     if (state.onBack()) {
                         applyCardFlags()
                         hideKeyboard()
+                        applyImeInset(0)
                         searchEdit?.let { edit -> if (edit.hasFocus()) edit.clearFocus() }
                     }
                     return true
@@ -714,12 +768,23 @@ class FloatingOverlayService : Service() {
             // 일부 기기/IME 는 WindowInsetsController 만으로 키보드가 뜨지 않아 기존 요청도 유지한다.
             imm?.showSoftInput(edit, InputMethodManager.SHOW_IMPLICIT)
             ViewCompat.requestApplyInsets(edit)
-            // IME 인셋 리스너 콜백이 오지 않는 경우를 대비해 지연 후 rootWindowInsets 로 한 번 더 확인한다.
-            edit.postDelayed({ syncImeInsetFromRoot(edit) }, IME_FALLBACK_DELAY_MS)
+            // IME 인셋 리스너 콜백이 오지 않는 경우를 대비해 지연 확인을 건다.
+            scheduleImeFallbackChecks(edit)
         }
     }
 
-    /** 포커스 후 IME 높이를 rootWindowInsets 에서 읽어 한 번 더 반영한다(리스너 미호출 대비 안전장치). */
+    /**
+     * IME 높이 지연 확인을 여러 번 건다. API 26~29 에서는 인셋 콜백이 IME 변화로 오지 않고
+     * 오버레이 창도 리사이즈되지 않아, 키보드가 늦게 뜨면 한 번의 확인으로는 중간값·0을 읽을 수 있다.
+     * 포커스가 풀리면 syncImeInsetFromRoot 가 스스로 멈추므로 남은 확인은 no-op 이다.
+     */
+    private fun scheduleImeFallbackChecks(edit: EditText) {
+        for (delay in IME_FALLBACK_DELAYS_MS) {
+            edit.postDelayed({ syncImeInsetFromRoot(edit) }, delay)
+        }
+    }
+
+    /** 포커스 후 IME 높이를 rootWindowInsets 에서 읽어 다시 반영한다(리스너 미호출 대비 안전장치). */
     private fun syncImeInsetFromRoot(edit: EditText) {
         if (!cardAdded || cardView == null || !state.inputFocused) return
         try {
@@ -729,9 +794,27 @@ class FloatingOverlayService : Service() {
             } else {
                 0
             }
-            applyImeInset(imeHeight)
+            applyImeInset(if (imeHeight > 0) imeHeight else visibleFrameImeHeight(edit))
         } catch (e: Exception) {
             // 인셋을 못 읽으면 기존 동작(키보드에 따른 이동 없음) 유지
+        }
+    }
+
+    /**
+     * API 26~29 폴백: 보이는 표시 영역(getWindowVisibleDisplayFrame) 축소분으로 IME 높이를 추정한다.
+     * screenMetrics() 의 bottomInset 이 실제 내비게이션 바 높이이므로
+     * 키보드가 없으면 0, 키보드가 있으면 내비바 높이를 제외한 IME 높이만 돌려준다.
+     * API 30+ 에서는 IME 인셋이 정확하므로 0을 돌려 인셋 값을 그대로 쓰게 한다.
+     */
+    private fun visibleFrameImeHeight(view: View): Int {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return 0
+        return try {
+            val frame = android.graphics.Rect()
+            view.getWindowVisibleDisplayFrame(frame)
+            val m = screenMetrics()
+            OverlayConfig.imeHeightFromVisibleFrame(m.height, frame.bottom, m.bottomInset)
+        } catch (e: Exception) {
+            0
         }
     }
 
@@ -739,6 +822,9 @@ class FloatingOverlayService : Service() {
         val wasFocused = state.inputFocused
         state.releaseInputFocus()
         hideKeyboard()
+        // API 26~29 에서는 키보드를 닫아도 인셋 콜백이 오지 않아 카드가 올라간 채 남을 수 있다.
+        // 포커스 해제 시점에 IME 높이를 0으로 되돌려 카드 위치·높이를 복원한다.
+        applyImeInset(0)
         val edit = searchEdit
         if (edit != null && edit.hasFocus()) edit.clearFocus()
         if (wasFocused) applyCardFlags()
@@ -913,6 +999,12 @@ class FloatingOverlayService : Service() {
             if (choice.outcome.failure.items.isNotEmpty()) {
                 addTextLine(block, "   손실: ${choice.outcome.failure.items.joinToString(", ")}", 12f, 0xFF374151.toInt())
             }
+            if (!choice.outcome.nextSuccess.isNullOrBlank()) {
+                addTextLine(block, " 다음 루트(성공 후): ${choice.outcome.nextSuccess}", 12f, 0xFF374151.toInt())
+            }
+            if (!choice.outcome.nextFailure.isNullOrBlank()) {
+                addTextLine(block, " 다음 루트(실패 후): ${choice.outcome.nextFailure}", 12f, 0xFF374151.toInt())
+            }
             addTextLine(block, "출처", 12f, 0xFF374151.toInt(), bold = true)
             for (source in choice.sources) {
                 val suffix = buildString {
@@ -987,10 +1079,10 @@ class FloatingOverlayService : Service() {
             // 저장된 비율을 새 화면 기준으로 다시 계산하고, 새 시스템 인셋·화면 경계 안으로 clamp 한다.
             val (cx, cy) = OverlayConfig.ratioToPosition(
                 bubbleRatioX, bubbleRatioY, vw, vh,
-                metrics.width, metrics.height, metrics.topInset, metrics.bottomInset
+                metrics.width, metrics.height, metrics.topInset, metrics.bottomInset, metrics.leftInset, metrics.rightInset
             ) ?: OverlayConfig.clampPosition(
                 params.x, params.y, vw, vh,
-                metrics.width, metrics.height, metrics.topInset, metrics.bottomInset
+                metrics.width, metrics.height, metrics.topInset, metrics.bottomInset, metrics.leftInset, metrics.rightInset
             )
             if (params.x != cx || params.y != cy) {
                 params.x = cx
@@ -1000,20 +1092,34 @@ class FloatingOverlayService : Service() {
         }
         cardView?.let { view ->
             val params = cardParams ?: return@let
-            val (vw, vh) = screenBoundsFor(view)
+            // 회전 전 IME 높이는 새 방향에서 유효하지 않다. 0으로 되돌리고 인셋을 다시 요청해 새 값을 받는다.
+            imeHeightPx = 0
+            // 가로 화면 높이에 맞게 카드 크기를 다시 계산한다(세로 기준 높이가 화면보다 커지는 것 방지).
+            val targetWidth = OverlayConfig.cardWidthFor(
+                metrics.width, metrics.leftInset, metrics.rightInset, dp(320), dp(240), dp(16)
+            )
+            val targetHeight = OverlayConfig.cardHeightFor(
+                metrics.height, metrics.topInset, metrics.bottomInset, 0, dp(420), dp(240), dp(24)
+            )
             val (cx, baseY) = OverlayConfig.clampPosition(
-                params.x, cardBaseY, vw, vh,
-                metrics.width, metrics.height, metrics.topInset, metrics.bottomInset
+                params.x, cardBaseY, targetWidth, targetHeight,
+                metrics.width, metrics.height, metrics.topInset, metrics.bottomInset,
+                metrics.leftInset, metrics.rightInset
             )
             cardBaseY = baseY
             val cy = OverlayConfig.cardYForIme(
-                baseY, vh, metrics.height, imeHeightPx, metrics.topInset, metrics.bottomInset, dp(8)
+                baseY, targetHeight, metrics.height, imeHeightPx, metrics.topInset, metrics.bottomInset, dp(8)
             )
-            if (params.x != cx || params.y != cy) {
+            if (params.x != cx || params.y != cy || params.width != targetWidth || params.height != targetHeight) {
                 params.x = cx
                 params.y = cy
+                params.width = targetWidth
+                params.height = targetHeight
                 updateWindowSafe(view, params)
             }
+            ViewCompat.requestApplyInsets(view)
+            // API 26~29 에서는 인셋 재요청만으로 IME 높이를 못 받을 수 있어 지연 확인도 다시 건다.
+            searchEdit?.let { edit -> scheduleImeFallbackChecks(edit) }
         }
     }
 
@@ -1066,6 +1172,7 @@ class FloatingOverlayService : Service() {
         var isRunning: Boolean = false
             private set
 
-        private const val IME_FALLBACK_DELAY_MS = 250L
+        /** IME 지연 확인 시점(ms). 늦게 뜨는 키보드까지 잡도록 간격을 넓혀 세 번 확인한다. */
+        private val IME_FALLBACK_DELAYS_MS = longArrayOf(250L, 700L, 1500L)
     }
 }

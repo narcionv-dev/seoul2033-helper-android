@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "id": "namu_relief_supplies",
+  "event": {
+    "title": "버려진 구호품",
+    "keywords": [
+      "구호품",
+      "줍는다",
+      "의약품",
+      "능숙한 거짓말"
+    ],
+    "source": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+    "version": null,
+    "checked_at": "2027-01-01"
+  },
+  "choices": [
+    {
+      "label": "줍는다.",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "붕대·아스피린·의약품·진통제·항생제 중 랜덤 1~3개를 얻는다. 의약품을 얻으면 확률적으로 주인을 만나는 단계로 간다.",
+          "gain": [
+            "의료 물품 1~3개 (랜덤)"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "next": {
+          "success": "의약품 획득 시 확률적으로 1번 단계로 이동",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "못 봤어요.",
+      "requires": [
+        {
+          "type": "ability",
+          "name": "능숙한 거짓말"
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "숨기고 끝난다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "next": {
+          "success": "종료",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "제가 찾긴 했는데...",
+      "requires": [
+        {
+          "type": "ability",
+          "name": "교섭"
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "의약품을 돌려주고 통조림을 받는다.",
+          "gain": [
+            "통조림"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": [
+            "의약품"
+          ]
+        },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "여기 있어요.",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "의약품을 돌려주고 좋은 평판을 얻으며, 의료 기술 학습 단계로 이어질 수 있다.",
+          "gain": [
+            "좋은 평판"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": [
+            "의약품"
+          ]
+        },
+        "next": {
+          "success": "2번 단계 또는 종료",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    }
+  ]
+}

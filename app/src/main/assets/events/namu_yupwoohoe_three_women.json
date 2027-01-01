@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "id": "namu_yupwoohoe_three_women",
+  "event": {
+    "title": "엽우회 여자 셋과 남자",
+    "keywords": [
+      "엽우회",
+      "말린다",
+      "험악한 얼굴 Lv.2",
+      "군복"
+    ],
+    "source": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+    "version": null,
+    "checked_at": "2027-01-01"
+  },
+  "choices": [
+    {
+      "label": "말린다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "개입 단계로 진행한다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "next": {
+          "success": "개입 선택지로 이동",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "총 치우고 당장 꺼져.",
+      "requires": [
+        {
+          "type": "ability",
+          "name": "험악한 얼굴",
+          "level": 2
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "불굴의 투지를 얻는다.",
+          "gain": [
+            "불굴의 투지"
+          ]
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "가만히 지켜본다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "은신술 보유 시 종료되고, 미보유 시 높은 확률로 종료되거나 낮은 확률로 개입 인카운터가 발생한다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "next": {
+          "success": "종료 또는 개입 인카운터 발생",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "그냥 지나간다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "군복 미보유 시 종료되고, 보유 시 확률적으로 군복을 요구하는 단계로 간다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "next": {
+          "success": "종료 또는 1번 단계로 이동",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    },
+    {
+      "label": "순순히 벗어놓고 간다.",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "군복을 잃는다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": [
+            "군복"
+          ]
+        },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
+        "one_time": false
+      },
+      "sources": [
+        {
+          "url": "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-01",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-01"
+    }
+  ]
+}

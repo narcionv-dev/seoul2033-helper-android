@@ -281,6 +281,17 @@ private fun ChoiceCard(
                 )
             }
 
+            // 6-1. 다음 루트 (확인된 것만)
+            if (!choice.outcome.nextSuccess.isNullOrBlank() || !choice.outcome.nextFailure.isNullOrBlank()) {
+                Text("다음 루트", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                if (!choice.outcome.nextSuccess.isNullOrBlank()) {
+                    Text("성공 후: ${choice.outcome.nextSuccess}", style = MaterialTheme.typography.bodyMedium)
+                }
+                if (!choice.outcome.nextFailure.isNullOrBlank()) {
+                    Text("실패 후: ${choice.outcome.nextFailure}", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+
             // 7. 출처
             Text("출처", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             for (source in choice.sources) {

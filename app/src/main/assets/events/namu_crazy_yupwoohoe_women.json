@@ -40,6 +40,10 @@
             "멘탈"
           ]
         },
+        "next": {
+          "success": "확률적으로 희귀 이벤트 발생",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -78,6 +82,10 @@
         "failure": {
           "text": "",
           "loss": []
+        },
+        "next": {
+          "success": "통과(종료)",
+          "failure": "미확인"
         },
         "one_time": false
       },
@@ -119,6 +127,10 @@
           "text": "",
           "loss": []
         },
+        "next": {
+          "success": "통과(종료)",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -154,6 +166,10 @@
           "loss": [
             "방탄조끼 또는 체력"
           ]
+        },
+        "next": {
+          "success": "통과(종료)",
+          "failure": "미확인"
         },
         "one_time": false
       },

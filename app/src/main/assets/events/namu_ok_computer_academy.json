@@ -47,6 +47,10 @@
             "멘탈"
           ]
         },
+        "next": {
+          "success": "보상 선택지로 이동",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -85,6 +89,10 @@
             "돈"
           ]
         },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -119,6 +127,10 @@
           "text": "",
           "loss": []
         },
+        "next": {
+          "success": "종료",
+          "failure": "미확인"
+        },
         "one_time": true
       },
       "sources": [
@@ -152,6 +164,10 @@
         "failure": {
           "text": "",
           "loss": []
+        },
+        "next": {
+          "success": "종료",
+          "failure": "미확인"
         },
         "one_time": true
       },

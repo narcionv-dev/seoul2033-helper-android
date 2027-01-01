@@ -49,6 +49,10 @@
           "text": "",
           "loss": []
         },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -96,6 +100,10 @@
           "text": "",
           "loss": []
         },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -131,6 +139,10 @@
           "loss": [
             "체력 × 3 (즉사)"
           ]
+        },
+        "next": {
+          "success": "종료",
+          "failure": "미확인"
         },
         "one_time": false
       },

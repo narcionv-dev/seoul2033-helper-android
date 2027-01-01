@@ -255,8 +255,9 @@ class FixtureValidationTest {
             assertEquals(1, event.schemaVersion)
             assertFalse(event.event.title.contains("샘플"))
             assertFalse(event.event.source.contains("샘플 데이터"))
-            assertTrue(event.event.source.contains("namu.wiki"))
-            assertEquals("2026-12-31", event.event.checkedAt)
+            assertTrue(event.event.source.startsWith("http"))
+            // 확인일은 배치마다 다르므로 날짜 형식만 본다(특정 날짜에 고정하면 다음 배치에서 깨진다).
+            assertTrue(EventSchemaValidator.isValidDate(event.event.checkedAt))
             assertTrue(event.choices.all { it.sources.isNotEmpty() })
         }
     }

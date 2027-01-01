@@ -30,7 +30,9 @@ object EventSchemaValidator {
     private val REQUIRE_KEYS = setOf("type", "name", "level")
     private val CHANCE_KEYS = setOf("displayed", "guide", "measured", "status", "note")
     private val MEASURED_KEYS = setOf("rate", "samples")
-    private val OUTCOME_KEYS = setOf("success", "failure", "one_time")
+    private val OUTCOME_KEYS = setOf("success", "failure", "one_time", "next")
+    private val OUTCOME_REQUIRED_KEYS = setOf("success", "failure", "one_time")
+    private val NEXT_KEYS = setOf("success", "failure")
     private val SUCCESS_KEYS = setOf("text", "gain")
     private val FAILURE_KEYS = setOf("text", "loss")
     private val SOURCE_OBJECT_KEYS = setOf("url", "checked_at", "version")
@@ -241,7 +243,7 @@ object EventSchemaValidator {
             errors.add("$path: 객체여야 합니다")
             return
         }
-        checkObjectKeys(obj, OUTCOME_KEYS, OUTCOME_KEYS, path, errors)
+        checkObjectKeys(obj, OUTCOME_REQUIRED_KEYS, OUTCOME_KEYS, path, errors)
         obj["success"]?.let { item ->
             val s = item as? JsonObject
             if (s == null) {
@@ -264,6 +266,21 @@ object EventSchemaValidator {
         }
         obj["one_time"]?.let { item ->
             if (asBoolean(item) == null) errors.add("$path.one_time: boolean 이어야 합니다")
+        }
+        obj["next"]?.let { item ->
+            val n = item as? JsonObject
+            if (n == null) {
+                errors.add("$path.next: 객체여야 합니다")
+            } else {
+                checkObjectKeys(n, emptySet(), NEXT_KEYS, "$path.next", errors)
+                for (side in NEXT_KEYS) {
+                    n[side]?.let { v ->
+                        if (v !is JsonNull && asString(v) == null) {
+                            errors.add("$path.next.$side: 문자열 또는 null 이어야 합니다")
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -434,7 +451,9 @@ object EventParser {
                 text = failureObj.str("text"),
                 items = (failureObj["loss"] as JsonArray).map { (it as JsonPrimitive).content }
             ),
-            oneTime = (outcomeObj["one_time"] as JsonPrimitive).content.toBoolean()
+            oneTime = (outcomeObj["one_time"] as JsonPrimitive).content.toBoolean(),
+            nextSuccess = (outcomeObj["next"] as? JsonObject)?.optString("success"),
+            nextFailure = (outcomeObj["next"] as? JsonObject)?.optString("failure")
         )
         val sources = (obj["sources"] as JsonArray).map { item ->
             when (item) {

@@ -301,6 +301,83 @@ class OverlayLogicTest {
         assertEquals(80, OverlayConfig.cardYForIme(0, 420, 1920, 0, 80, 60))
     }
 
+    @Test
+    fun usableAreaExcludesLeftRightCutoutInsets() {
+        // 가로 화면 좌우 컷아웃: minX/maxX 가 컷아웃 안쪽으로 들어온다
+        val area = OverlayConfig.usableArea(150, 150, 2400, 1080, 0, 60, leftInset = 100, rightInset = 80)
+        assertEquals(100, area.minX)
+        assertEquals(2400 - 80 - 150, area.maxX)
+        val (cx, _) = OverlayConfig.clampPosition(
+            0, 100, 150, 150, 2400, 1080, 0, 60, leftInset = 100, rightInset = 80
+        )
+        assertEquals(100, cx)
+        val (rx, _) = OverlayConfig.positionToRatio(
+            100, 100, 150, 150, 2400, 1080, 0, 60, leftInset = 100, rightInset = 80
+        )
+        assertEquals(0f, rx, 0f)
+        // 컷아웃이 화면보다 커도 minX 아래로 내려가지 않는다
+        val squeezed = OverlayConfig.usableArea(150, 150, 300, 1080, 0, 60, leftInset = 200, rightInset = 200)
+        assertEquals(200, squeezed.minX)
+        assertEquals(200, squeezed.maxX)
+    }
+
+    @Test
+    fun cardSizeShrinksForLandscapeAndIme() {
+        // 세로 큰 화면: 최대 높이 유지
+        assertEquals(1102, OverlayConfig.cardHeightFor(2400, 80, 60, 0, 1102, 630, extraMargin = 63))
+        // 가로 화면(높이 1080): 화면 안에 들어오게 축소
+        assertEquals(1080 - 0 - 60 - 63, OverlayConfig.cardHeightFor(1080, 0, 60, 0, 1102, 630, extraMargin = 63))
+        // 키보드 표시 중: 키보드 위 공간만큼 축소, 최소 높이 아래로는 안 내려감
+        assertEquals(2400 - 80 - 1400 - 63, OverlayConfig.cardHeightFor(2400, 80, 60, 1400, 1102, 630, extraMargin = 63))
+        assertEquals(630, OverlayConfig.cardHeightFor(1080, 0, 60, 900, 1102, 630, extraMargin = 63))
+        // 너비: 좌우 컷아웃 제외
+        assertEquals(2400 - 100 - 80 - 42, OverlayConfig.cardWidthFor(2400, 100, 80, 3000, 630, extraMargin = 42))
+        assertEquals(840, OverlayConfig.cardWidthFor(2400, 100, 80, 840, 630, extraMargin = 42))
+    }
+
+    @Test
+    fun imeHeightFromVisibleFrameFallback() {
+        // 키보드 없음: 내비게이션 인셋만큼만 줄어든 경우 0
+        assertEquals(0, OverlayConfig.imeHeightFromVisibleFrame(2400, 2340, 60))
+        assertEquals(0, OverlayConfig.imeHeightFromVisibleFrame(2400, 2400, 60))
+        // 키보드 표시: 줄어든 높이에서 내비게이션 인셋을 뺀 나머지가 IME 높이
+        assertEquals(840, OverlayConfig.imeHeightFromVisibleFrame(2400, 1500, 60))
+        // 비정상 입력은 0
+        assertEquals(0, OverlayConfig.imeHeightFromVisibleFrame(0, 0, 60))
+        assertEquals(0, OverlayConfig.imeHeightFromVisibleFrame(2400, 0, 60))
+        assertEquals(0, OverlayConfig.imeHeightFromVisibleFrame(2400, 3000, 60))
+        // 음수 인셋은 0으로 취급
+        assertEquals(900, OverlayConfig.imeHeightFromVisibleFrame(2400, 1500, -60))
+    }
+
+    @Test
+    fun imeHeightFromVisibleFrameTreatsTallNavigationBarAsZeroWithoutKeyboard() {
+        // 밀도 3배 기기: 내비게이션 바 48dp = 144px (기존 고정 dp(16) = 48px 보다 큼)
+        val density = 3
+        val navBar = 48 * density
+        val screenHeight = 2400
+        val keyboard = 900
+        // 키보드 없음: 보이는 영역이 내비바 높이만큼만 줄어들면 IME 높이는 0 이어야 한다
+        assertEquals(0, OverlayConfig.imeHeightFromVisibleFrame(screenHeight, screenHeight - navBar, navBar))
+        // 제스처 내비게이션 바(24dp = 72px)처럼 dp(16) 보다 큰 경우도 키보드 없음 → 0
+        val gestureNav = 24 * density
+        assertEquals(0, OverlayConfig.imeHeightFromVisibleFrame(screenHeight, screenHeight - gestureNav, gestureNav))
+        // 키보드 있음: 축소분에서 내비바 높이를 제외한 키보드 높이만 돌려준다(내비바 중복 가산 없음)
+        assertEquals(
+            keyboard,
+            OverlayConfig.imeHeightFromVisibleFrame(screenHeight, screenHeight - navBar - keyboard, navBar)
+        )
+        // 가로 화면처럼 화면 높이가 작을 때도 같은 규칙이 유지된다
+        val landscapeHeight = 1080
+        val landscapeKeyboard = 450
+        assertEquals(
+            landscapeKeyboard,
+            OverlayConfig.imeHeightFromVisibleFrame(
+                landscapeHeight, landscapeHeight - navBar - landscapeKeyboard, navBar
+            )
+        )
+    }
+
     // ---------------------------------------------------------------- Manifest 정적 검증
 
     private fun parseManifest(): org.w3c.dom.Document {

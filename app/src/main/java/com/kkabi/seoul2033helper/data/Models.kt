@@ -48,7 +48,10 @@ data class OutcomeSide(
 data class Outcome(
     val success: OutcomeSide,
     val failure: OutcomeSide,
-    val oneTime: Boolean
+    val oneTime: Boolean,
+    /** 성공/실패 뒤 다음 루트(후속 단계·사건·종료). 출처에서 확인된 것만, 없으면 null. */
+    val nextSuccess: String? = null,
+    val nextFailure: String? = null
 )
 
 data class SourceRef(

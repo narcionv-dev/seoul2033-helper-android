@@ -115,7 +115,16 @@
                 "loss": { "type": "array", "items": { "type": "string" } }
               }
             },
-            "one_time": { "type": "boolean" }
+            "one_time": { "type": "boolean" },
+            "next": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "성공/실패 뒤 다음 루트(후속 단계·사건·종료). 출처에서 확인된 것만 적고, 모르면 필드를 빼거나 null.",
+              "properties": {
+                "success": { "type": ["string", "null"], "description": "성공 후 다음 루트." },
+                "failure": { "type": ["string", "null"], "description": "실패 후 다음 루트." }
+              }
+            }
           }
         },
         "sources": {
