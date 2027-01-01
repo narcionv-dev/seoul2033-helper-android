@@ -49,6 +49,10 @@
             "골절"
           ]
         },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -85,6 +89,10 @@
           "text": "",
           "loss": []
         },
+        "next": {
+          "success": "1번 단계로 이동",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -118,6 +126,10 @@
         "failure": {
           "text": "",
           "loss": []
+        },
+        "next": {
+          "success": "종료",
+          "failure": "미확인"
         },
         "one_time": true
       },

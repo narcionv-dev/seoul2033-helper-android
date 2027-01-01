@@ -52,6 +52,10 @@
             "멘탈 감소"
           ]
         },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -91,6 +95,10 @@
             "멘탈 감소"
           ]
         },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -124,6 +132,10 @@
         "failure": {
           "text": "",
           "loss": []
+        },
+        "next": {
+          "success": "종료",
+          "failure": "미확인"
         },
         "one_time": true
       },
@@ -164,6 +176,10 @@
           "text": "",
           "loss": []
         },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -203,6 +219,10 @@
           "text": "",
           "loss": []
         },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -236,6 +256,10 @@
         "failure": {
           "text": "",
           "loss": []
+        },
+        "next": {
+          "success": "종료",
+          "failure": "미확인"
         },
         "one_time": true
       },

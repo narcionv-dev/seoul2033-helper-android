@@ -47,6 +47,10 @@
             "삽"
           ]
         },
+        "next": {
+          "success": "잔해 0% 시 발견 단계로 진행",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -86,6 +90,10 @@
             "PC방 붕괴"
           ]
         },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -120,6 +128,10 @@
           "text": "",
           "loss": []
         },
+        "next": {
+          "success": "획득 단계로 진행",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -153,6 +165,10 @@
         "failure": {
           "text": "",
           "loss": []
+        },
+        "next": {
+          "success": "종료",
+          "failure": "미확인"
         },
         "one_time": true
       },

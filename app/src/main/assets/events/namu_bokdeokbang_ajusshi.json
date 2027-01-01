@@ -43,6 +43,10 @@
             "체력"
           ]
         },
+        "next": {
+          "success": "후속 인카운터 발생(관찰력 보유 시)",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -85,6 +89,10 @@
           "text": "",
           "loss": []
         },
+        "next": {
+          "success": "울타리를 뛰어넘는 선택지와 동일",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -118,6 +126,10 @@
         "failure": {
           "text": "",
           "loss": []
+        },
+        "next": {
+          "success": "종료",
+          "failure": "미확인"
         },
         "one_time": true
       },

@@ -253,11 +253,30 @@ class FloatingOverlayService : Service() {
                 )
             } else {
                 val metrics = resources.displayMetrics
-                ScreenMetrics(metrics.widthPixels, metrics.heightPixels, statusBarHeight(), bottomInsetHeight())
+                val (cutoutLeft, cutoutRight) = legacyCutoutInsets()
+                ScreenMetrics(
+                    metrics.widthPixels, metrics.heightPixels, statusBarHeight(), bottomInsetHeight(),
+                    leftInset = cutoutLeft, rightInset = cutoutRight
+                )
             }
         } catch (e: Exception) {
             val metrics = resources.displayMetrics
             ScreenMetrics(metrics.widthPixels, metrics.heightPixels, statusBarHeight(), bottomInsetHeight())
+        }
+    }
+
+    /**
+     * API 26~29 가로 컷아웃 좌우 인셋. DisplayCutout 은 API 28 부터 있어 28~29 만 읽고,
+     * 26~27 은 컷아웃 API 자체가 없어 0으로 둔다(알려진 한계).
+     */
+    private fun legacyCutoutInsets(): Pair<Int, Int> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return 0 to 0
+        return try {
+            @Suppress("DEPRECATION")
+            val cutout = windowManager.defaultDisplay?.cutout
+            (cutout?.safeInsetLeft ?: 0) to (cutout?.safeInsetRight ?: 0)
+        } catch (e: Exception) {
+            0 to 0
         }
     }
 
@@ -706,6 +725,7 @@ class FloatingOverlayService : Service() {
                     if (state.onBack()) {
                         applyCardFlags()
                         hideKeyboard()
+                        applyImeInset(0)
                         searchEdit?.let { edit -> if (edit.hasFocus()) edit.clearFocus() }
                     }
                     return true
@@ -729,12 +749,23 @@ class FloatingOverlayService : Service() {
             // 일부 기기/IME 는 WindowInsetsController 만으로 키보드가 뜨지 않아 기존 요청도 유지한다.
             imm?.showSoftInput(edit, InputMethodManager.SHOW_IMPLICIT)
             ViewCompat.requestApplyInsets(edit)
-            // IME 인셋 리스너 콜백이 오지 않는 경우를 대비해 지연 후 rootWindowInsets 로 한 번 더 확인한다.
-            edit.postDelayed({ syncImeInsetFromRoot(edit) }, IME_FALLBACK_DELAY_MS)
+            // IME 인셋 리스너 콜백이 오지 않는 경우를 대비해 지연 확인을 건다.
+            scheduleImeFallbackChecks(edit)
         }
     }
 
-    /** 포커스 후 IME 높이를 rootWindowInsets 에서 읽어 한 번 더 반영한다(리스너 미호출 대비 안전장치). */
+    /**
+     * IME 높이 지연 확인을 여러 번 건다. API 26~29 에서는 인셋 콜백이 IME 변화로 오지 않고
+     * 오버레이 창도 리사이즈되지 않아, 키보드가 늦게 뜨면 한 번의 확인으로는 중간값·0을 읽을 수 있다.
+     * 포커스가 풀리면 syncImeInsetFromRoot 가 스스로 멈추므로 남은 확인은 no-op 이다.
+     */
+    private fun scheduleImeFallbackChecks(edit: EditText) {
+        for (delay in IME_FALLBACK_DELAYS_MS) {
+            edit.postDelayed({ syncImeInsetFromRoot(edit) }, delay)
+        }
+    }
+
+    /** 포커스 후 IME 높이를 rootWindowInsets 에서 읽어 다시 반영한다(리스너 미호출 대비 안전장치). */
     private fun syncImeInsetFromRoot(edit: EditText) {
         if (!cardAdded || cardView == null || !state.inputFocused) return
         try {
@@ -770,6 +801,9 @@ class FloatingOverlayService : Service() {
         val wasFocused = state.inputFocused
         state.releaseInputFocus()
         hideKeyboard()
+        // API 26~29 에서는 키보드를 닫아도 인셋 콜백이 오지 않아 카드가 올라간 채 남을 수 있다.
+        // 포커스 해제 시점에 IME 높이를 0으로 되돌려 카드 위치·높이를 복원한다.
+        applyImeInset(0)
         val edit = searchEdit
         if (edit != null && edit.hasFocus()) edit.clearFocus()
         if (wasFocused) applyCardFlags()
@@ -1064,7 +1098,7 @@ class FloatingOverlayService : Service() {
             }
             ViewCompat.requestApplyInsets(view)
             // API 26~29 에서는 인셋 재요청만으로 IME 높이를 못 받을 수 있어 지연 확인도 다시 건다.
-            searchEdit?.let { edit -> edit.postDelayed({ syncImeInsetFromRoot(edit) }, IME_FALLBACK_DELAY_MS) }
+            searchEdit?.let { edit -> scheduleImeFallbackChecks(edit) }
         }
     }
 
@@ -1117,6 +1151,7 @@ class FloatingOverlayService : Service() {
         var isRunning: Boolean = false
             private set
 
-        private const val IME_FALLBACK_DELAY_MS = 250L
+        /** IME 지연 확인 시점(ms). 늦게 뜨는 키보드까지 잡도록 간격을 넓혀 세 번 확인한다. */
+        private val IME_FALLBACK_DELAYS_MS = longArrayOf(250L, 700L, 1500L)
     }
 }

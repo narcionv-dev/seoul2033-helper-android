@@ -41,6 +41,10 @@
           "text": "",
           "loss": []
         },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -79,6 +83,10 @@
             "돈"
           ]
         },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -114,6 +122,10 @@
           "loss": [
             "돈"
           ]
+        },
+        "next": {
+          "success": "색별 선택지로 이동",
+          "failure": "미확인"
         },
         "one_time": false
       },
@@ -153,6 +165,10 @@
             "두통 × 2"
           ]
         },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -190,6 +206,10 @@
           "loss": [
             "관찰력"
           ]
+        },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
         },
         "one_time": false
       },
@@ -231,6 +251,10 @@
             "멘탈"
           ]
         },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -268,6 +292,10 @@
           "loss": [
             "체력 또는 출혈"
           ]
+        },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
         },
         "one_time": false
       },
@@ -307,6 +335,10 @@
             "기억과 관련된 모든 능력"
           ]
         },
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -340,6 +372,10 @@
         "failure": {
           "text": "",
           "loss": []
+        },
+        "next": {
+          "success": "종료",
+          "failure": "미확인"
         },
         "one_time": true
       },

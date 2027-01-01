@@ -40,6 +40,10 @@
             "체력"
           ]
         },
+        "next": {
+          "success": "통과 또는 1·2번 단계로 이동",
+          "failure": "미확인"
+        },
         "one_time": false
       },
       "sources": [
@@ -75,6 +79,10 @@
           "loss": [
             "체력"
           ]
+        },
+        "next": {
+          "success": "통과(종료)",
+          "failure": "미확인"
         },
         "one_time": false
       },
