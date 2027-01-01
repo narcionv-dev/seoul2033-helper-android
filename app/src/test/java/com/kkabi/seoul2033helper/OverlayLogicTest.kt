@@ -328,7 +328,7 @@ class OverlayLogicTest {
         // 가로 화면(높이 1080): 화면 안에 들어오게 축소
         assertEquals(1080 - 0 - 60 - 63, OverlayConfig.cardHeightFor(1080, 0, 60, 0, 1102, 630, extraMargin = 63))
         // 키보드 표시 중: 키보드 위 공간만큼 축소, 최소 높이 아래로는 안 내려감
-        assertEquals(2400 - 80 - 900 - 63, OverlayConfig.cardHeightFor(2400, 80, 60, 900, 1102, 630, extraMargin = 63))
+        assertEquals(2400 - 80 - 1400 - 63, OverlayConfig.cardHeightFor(2400, 80, 60, 1400, 1102, 630, extraMargin = 63))
         assertEquals(630, OverlayConfig.cardHeightFor(1080, 0, 60, 900, 1102, 630, extraMargin = 63))
         // 너비: 좌우 컷아웃 제외
         assertEquals(2400 - 100 - 80 - 42, OverlayConfig.cardWidthFor(2400, 100, 80, 3000, 630, extraMargin = 42))
