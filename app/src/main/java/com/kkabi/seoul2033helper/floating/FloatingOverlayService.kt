@@ -25,6 +25,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewTreeObserver
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
@@ -96,6 +97,10 @@ class FloatingOverlayService : Service() {
     private var searchEdit: EditText? = null
     private var resultsContainer: LinearLayout? = null
     private var summaryContainer: LinearLayout? = null
+
+    /** API 26~29 전용 레이아웃 변화 리스너(키보드 자체 숨김 버튼 대응). 중복 등록 방지를 위해 보관한다. */
+    private var imeLayoutListener: ViewTreeObserver.OnGlobalLayoutListener? = null
+    private var imeLayoutListenerHost: View? = null
 
     /** 마지막으로 저장/복원된 버블 위치 비율. 회전·해상도 변경 때 이 비율로 다시 배치한다. */
     private var bubbleRatioX: Float = Float.NaN
@@ -549,6 +554,8 @@ class FloatingOverlayService : Service() {
             cardParams = null
             return
         }
+        // API 26~29: 레이아웃(보이는 영역)이 바뀔 때마다 IME 높이를 다시 읽어 키보드 자체 숨김 버튼(⌄)에도 대응한다.
+        attachImeLayoutListener(card)
         card.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             // 실제 레이아웃 크기 기준으로 다시 화면 안에 보정하고, 현재 IME 높이를 다시 반영한다.
             val p = cardParams ?: return@addOnLayoutChangeListener
@@ -606,6 +613,50 @@ class FloatingOverlayService : Service() {
             params.y = targetY
             params.height = targetHeight
             updateWindowSafe(card, params)
+        }
+    }
+
+    /**
+     * API 26~29 전용: 뷰 트리 레이아웃이 바뀔 때마다 보이는 영역을 다시 읽어 IME 높이를 갱신한다.
+     * 검색 포커스가 남은 채 키보드 자체의 숨김 버튼(⌄)만 눌러 키보드를 닫으면 인셋 콜백도
+     * 지연 확인(250/700/1500ms)도 지나간 뒤라 카드가 올라간 채 남는다. 레이아웃 변화 때마다
+     * visibleFrameImeHeight() 를 다시 계산해 이를 복원하되, 계산값이 현재 적용 중인 imeHeightPx 와
+     * 다를 때만 applyImeInset() 을 호출해 레이아웃 무한 루프를 막는다.
+     * API 30+ 는 IME 인셋을 그대로 쓰므로 이 리스너를 달지 않는다.
+     */
+    private fun attachImeLayoutListener(host: View) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return
+        if (imeLayoutListener != null) return
+        val observer = host.viewTreeObserver
+        if (observer == null || !observer.isAlive) return
+        val listener = ViewTreeObserver.OnGlobalLayoutListener {
+            if (!cardAdded || cardView == null) return@OnGlobalLayoutListener
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return@OnGlobalLayoutListener
+            // 포커스 중에만 키보드 높이를 추적한다(포커스 해제는 releaseSearchFocus 가 0으로 되돌리고 리스너를 해제).
+            if (!state.inputFocused) return@OnGlobalLayoutListener
+            val card = cardView ?: return@OnGlobalLayoutListener
+            val imeHeight = visibleFrameImeHeight(card)
+            if (imeHeight != imeHeightPx) applyImeInset(imeHeight)
+        }
+        observer.addOnGlobalLayoutListener(listener)
+        imeLayoutListener = listener
+        imeLayoutListenerHost = host
+    }
+
+    /** attachImeLayoutListener 가 등록한 리스너를 해제한다(카드 제거·포커스 해제·서비스 종료 시 누수 방지). */
+    private fun detachImeLayoutListener() {
+        val listener = imeLayoutListener
+        val host = imeLayoutListenerHost
+        imeLayoutListener = null
+        imeLayoutListenerHost = null
+        if (listener == null || host == null) return
+        try {
+            val observer = host.viewTreeObserver
+            if (observer != null && observer.isAlive) {
+                observer.removeOnGlobalLayoutListener(listener)
+            }
+        } catch (e: Exception) {
+            // 이미 뷰가 제거된 경우 등 — 무시
         }
     }
 
@@ -760,6 +811,8 @@ class FloatingOverlayService : Service() {
         val edit = searchEdit ?: return
         edit.requestFocus()
         edit.post {
+            // releaseSearchFocus 에서 해제한 레이아웃 리스너를 다시 단다(이미 달려 있으면 no-op).
+            cardView?.let { attachImeLayoutListener(it) }
             val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
             val controller: WindowInsetsControllerCompat? = ViewCompat.getWindowInsetsController(edit)
             if (controller != null) {
@@ -821,6 +874,7 @@ class FloatingOverlayService : Service() {
     private fun releaseSearchFocus() {
         val wasFocused = state.inputFocused
         state.releaseInputFocus()
+        detachImeLayoutListener()
         hideKeyboard()
         // API 26~29 에서는 키보드를 닫아도 인셋 콜백이 오지 않아 카드가 올라간 채 남을 수 있다.
         // 포커스 해제 시점에 IME 높이를 0으로 되돌려 카드 위치·높이를 복원한다.
@@ -853,6 +907,7 @@ class FloatingOverlayService : Service() {
         if (state.inputFocused) {
             state.releaseInputFocus()
         }
+        detachImeLayoutListener()
         hideKeyboard()
         imeHeightPx = 0
         cardBaseY = 0
@@ -1126,6 +1181,7 @@ class FloatingOverlayService : Service() {
     private fun stopOverlay() {
         state.stop()
         isRunning = false
+        detachImeLayoutListener()
         hideKeyboard()
         cardView?.let { view -> if (cardAdded) removeWindowSafe(view) }
         cardAdded = false
@@ -1156,6 +1212,7 @@ class FloatingOverlayService : Service() {
     override fun onDestroy() {
         state.stop()
         isRunning = false
+        detachImeLayoutListener()
         cardView?.let { view -> if (cardAdded) removeWindowSafe(view) }
         cardAdded = false
         bubbleView?.let { view -> if (bubbleAdded) removeWindowSafe(view) }

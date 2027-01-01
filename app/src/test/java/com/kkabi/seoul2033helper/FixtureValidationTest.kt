@@ -14,6 +14,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.net.URI
 
 /**
  * ZIP 원본 픽스처 17개를 expected.json 과 대조한다.
@@ -255,7 +256,11 @@ class FixtureValidationTest {
             assertEquals(1, event.schemaVersion)
             assertFalse(event.event.title.contains("샘플"))
             assertFalse(event.event.source.contains("샘플 데이터"))
-            assertTrue(event.event.source.startsWith("http"))
+            val sourceHost = runCatching { URI(event.event.source).host }.getOrNull()
+            assertTrue(
+                "출처는 namu.wiki 호스트여야 합니다: ${event.event.source}",
+                sourceHost == "namu.wiki" || sourceHost == "www.namu.wiki"
+            )
             // 확인일은 배치마다 다르므로 날짜 형식만 본다(특정 날짜에 고정하면 다음 배치에서 깨진다).
             assertTrue(EventSchemaValidator.isValidDate(event.event.checkedAt))
             assertTrue(event.choices.all { it.sources.isNotEmpty() })
