@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "id": "seore_ev_basic_002",
+  "event": {
+    "title": "영어로 쓰여진 간이 표지판",
+    "keywords": [
+      "영어로 쓰여진 간이 표지판",
+      "영어로",
+      "쓰여진",
+      "간이",
+      "표지판",
+      "영어"
+    ],
+    "source": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+    "version": null,
+    "checked_at": "2027-01-02"
+  },
+  "choices": [
+    {
+      "label": "읽어본다",
+      "requires": [
+        {
+          "type": "ability",
+          "name": "영어"
+        }
+      ],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "표지판을 읽는다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "label": "지뢰밭일 경우 (읽어본다)",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "\"전방 50미터에 아직 제거되지 않은 대인지뢰 다수...\" 지뢰밭을 회피한다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "label": "구호 물품일 경우 (읽어본다)",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "\"표지판 뒤 박스에 긴급 구호물품 있음\" 의약품을 얻거나, 방독면을 얻을 수 있다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "label": "무시한다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "label": "지뢰밭일 경우 (무시한다)",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "관찰력 / 리트리버 / 강력한 직감이 있으면 회피한다. 그렇지 않을 경우 지뢰 폭발의 여파로 체력이 1칸 소모되고, 날렵함이 있었다면 발목 부상으로 날렵함을 잃는다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "label": "구호 물품일 경우 (무시한다)",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "아무것도 모르고 그냥 지나친다. 영어를 좀 배워둘걸 하고 후회(?)하는건 덤.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    }
+  ]
+}

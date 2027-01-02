@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "id": "seore_ev_expansion_004",
+  "event": {
+    "title": "가방을 훔치는 도둑들",
+    "keywords": [
+      "가방을 훔치는 도둑들",
+      "가방을",
+      "훔치는",
+      "도둑들"
+    ],
+    "source": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%ED%99%95%EC%9E%A5%ED%8C%A9%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+    "version": null,
+    "checked_at": "2027-01-02"
+  },
+  "choices": [
+    {
+      "label": "쏜다 (권총): 사격술이 없을 경우 도둑들이 겁을 먹고 도망간다. 사격술 보유시 쏴죽이고 철학을 얻는다.",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%ED%99%95%EC%9E%A5%ED%8C%A9%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "label": "리트리버가 있을 시 도둑들을 위협해서 쫓아낸다.",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%ED%99%95%EC%9E%A5%ED%8C%A9%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "label": "철학이 있을 시 플레이어의 철학에 도둑들이 놀라면서 물러간다.",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%ED%99%95%EC%9E%A5%ED%8C%A9%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "label": "험악한 얼굴이 있을 시 위협해서 도둑들을 쫓아낸다.",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%ED%99%95%EC%9E%A5%ED%8C%A9%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "label": "날렵함이 있을 시 도둑들을 쫓아가서 가방을 돌려받는다. (이때는 그냥 쫓아버린다를 선택한다)",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%ED%99%95%EC%9E%A5%ED%8C%A9%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "label": "아무것도 없을 시 이 가방은 네가 원하지 않는다면서 돈 한 칸을 뜯긴다.",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%ED%99%95%EC%9E%A5%ED%8C%A9%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    }
+  ]
+}

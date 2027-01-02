@@ -8,7 +8,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.util.UUID
 
-/** 당시 requires[] 의 ability/gadget 이름·레벨 스냅샷(스키마 밖 로컬 기록 전용). */
+/** 당시 requires[] 의 ability/gadget/state/title 이름·레벨 스냅샷(스키마 밖 로컬 기록 전용). */
 @Serializable
 data class RequirementSnapshot(
     val type: String,

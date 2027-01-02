@@ -81,7 +81,10 @@
             "additionalProperties": false,
             "required": ["type", "name"],
             "properties": {
-              "type": { "enum": ["ability", "gadget"] },
+              "type": {
+                "enum": ["ability", "gadget", "state", "title"],
+                "description": "조건의 종류. ability(능력) · gadget(가젯) · state(상태) · title(칭호). 상태·칭호는 2027-01-02 배치 2에서 추가했다(예: '미쳐버림')."
+              },
               "name": { "type": "string", "minLength": 1 },
               "level": { "type": ["integer", "null"], "minimum": 1 }
             }

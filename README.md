@@ -28,11 +28,11 @@ scripts/
   validate_fixtures.py          Draft202012Validator + FormatChecker 로 17개 픽스처 vs expected.json
   validate_community_data.py    assets/community 통합 공략 데이터 정적 검증(건수·확률 null·출처·충돌)
   parse_integrated_guide.py     통합 공략 마크다운(첨부) → assets/community/*.json 재생성 스크립트
-  import_seore_events.py        부록 A(seore.org) 인카운터 → assets/events/seore_ev_*.json 이식 스크립트(batch 1)
+  import_seore_events.py        부록 A(seore.org) 인카운터 → assets/events/seore_ev_*.json 이식 스크립트(batch 1·2)
   check_manifest.py             Manifest 정적 검증 (금지 권한·구성요소, specialUse property, 리시버 금지)
 app/src/main/
   AndroidManifest.xml           SYSTEM_ALERT_WINDOW·FOREGROUND_SERVICE·FOREGROUND_SERVICE_SPECIAL_USE·POST_NOTIFICATIONS 만
-  assets/events/*.json          사건 1개 = 파일 1개 (나무위키 46건 + seore.org 원문 이식 50건 = 96건)
+  assets/events/*.json          사건 1개 = 파일 1개 (나무위키 46건 + seore.org 원문 이식 150건 = 196건)
   assets/community/*.json       통합 공략(2027-01-02): 부록 A seore.org 336건 · 부록 B 6문서 · 부록 C 디시 글 13개 · 충돌 3건 (사건 스키마와 분리)
   java/com/kkabi/seoul2033helper/
     data/       Models · EventSchemaValidator(Draft 2020-12 동등 규칙 + 날짜 format) · EventParser · EventLoader · EventRepository
@@ -171,6 +171,16 @@ python3 scripts/validate_community_data.py
 - 변환은 `scripts/import_seore_events.py` 로 재현할 수 있다(`--check` 로 현재 파일과 대조).
 - 자동 선택·자동 터치·화면 캡처·OCR·접근성 사용 없음. `AndroidManifest.xml` 무변경.
 - 실기기(삼성 IME 등)에서의 동작은 이 배치에서도 미검증이다.
+
+## 데이터 안내 4 — seore.org 원문 이식(batch 2, 100건)
+
+`app/src/main/assets/events/seore_ev_*.json` 에 100개를 더해 이식분은 150건(전체 196건)이 됐다(2027-01-02). batch 1 에서 보류한 53건에 주인 결정 세 가지를 적용하고, 다음 후보 100건 중 47건을 더했다.
+
+- **선택지 라벨 중복 25건** — 같은 사건 안에서 라벨이 겹치던 선택지 87개에 원문의 소제목·부모 선택지에서 따온 분기명을 괄호로 붙였다(PR #4 방식, 예: `쏜다 (이상한 남자)`). 분기명은 원문에만 근거하며, 맥락이 없는 첫 화면 선택지는 `(처음 선택지)` 로 표시했다.
+- **상태·칭호 조건 2건(`미쳐버림`)** — `schema/event.schema.json` 의 `requires[].type` enum 에 `state`·`title` 을 추가하고, `EventSchemaValidator`·`Models`/`DetailScreen`(표시 이름 `상태`/`칭호`)·`FixtureValidationTest` 에 반영했다. 기존 `ability`/`gadget` 데이터와 픽스처 17개는 그대로 통과한다.
+- **분류 불가 조건 26건** — `전기기술`·`사격술`·`소매치기`·`야간 시야`·`정치학`·`게임 실력`·`낚시 실력` 은 능력, `불꽃 일렉 기타`·`부목`·`화염병`·`전자기 펄스 수류탄`·`아스피린`·`대전차포`·`실버`·`사자머리`·`진범`·`범창이`·`독수리`·`초우` 는 가젯으로 옮겼다. 조건이 아닌 문구(확률 숫자·통과 서술·등장 조건·체력/멘탈 수치·상태·소속)는 `requires` 를 비우고 결과 문장에만 남겼다.
+- `chance` 는 여전히 전부 `미확인` 이며, 원문에 숫자 `%` 가 적힌 문장은 확률 값으로 승격하지 않고 `chance.note` 에만 인용했다(이 배치 16건 사건·69개 선택지).
+- 자세한 결정표·보류 목록은 `docs/seore-events-batch2-2027-01-02.md` 참고. `AndroidManifest.xml` 무변경.
 
 ## 후속 이슈 후보
 
