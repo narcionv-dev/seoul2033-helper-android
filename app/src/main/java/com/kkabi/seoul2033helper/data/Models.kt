@@ -24,7 +24,13 @@ data class Requirement(
     val name: String,
     val level: Int?
 ) {
-    val typeLabel: String get() = when (type) { "ability" -> "능력"; "gadget" -> "가젯"; else -> type }
+    val typeLabel: String get() = when (type) {
+        "ability" -> "능력"
+        "gadget" -> "가젯"
+        "state" -> "상태"
+        "title" -> "칭호"
+        else -> type
+    }
 }
 
 data class Measured(

@@ -28,6 +28,9 @@ object EventSchemaValidator {
     private val EVENT_KEYS = setOf("title", "keywords", "source", "version", "checked_at")
     private val CHOICE_KEYS = setOf("label", "requires", "selectable", "chance", "outcome", "sources", "checked_at")
     private val REQUIRE_KEYS = setOf("type", "name", "level")
+
+    /** requires[].type 허용값 — schema/event.schema.json 의 enum 과 같은 순서를 유지한다. */
+    private val REQUIREMENT_TYPES = listOf("ability", "gadget", "state", "title")
     private val CHANCE_KEYS = setOf("displayed", "guide", "measured", "status", "note")
     private val MEASURED_KEYS = setOf("rate", "samples")
     private val OUTCOME_KEYS = setOf("success", "failure", "one_time", "next")
@@ -146,7 +149,7 @@ object EventSchemaValidator {
         checkObjectKeys(obj, setOf("type", "name"), REQUIRE_KEYS, path, errors)
         obj["type"]?.let { item ->
             val s = asString(item)
-            if (s == null || s !in setOf("ability", "gadget")) errors.add("$path.type: ability|gadget 중 하나여야 합니다")
+            if (s == null || s !in REQUIREMENT_TYPES) errors.add("$path.type: ${REQUIREMENT_TYPES.joinToString("|")} 중 하나여야 합니다")
         }
         obj["name"]?.let { item ->
             val s = asString(item)

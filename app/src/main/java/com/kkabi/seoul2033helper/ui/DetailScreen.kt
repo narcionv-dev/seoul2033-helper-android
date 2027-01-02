@@ -189,9 +189,9 @@ private fun ChoiceCard(
             // 1. 선택지 문구
             Text(text = choice.label, style = MaterialTheme.typography.titleMedium)
 
-            // 2. 필요 능력/가젯 및 레벨
+            // 2. 필요 조건(능력·가젯·상태·칭호) 및 레벨
             Text(
-                text = "필요 능력/가젯: ${requirementText(choice.requires)}",
+                text = "필요 조건: ${requirementText(choice.requires)}",
                 style = MaterialTheme.typography.bodyMedium
             )
 
@@ -367,6 +367,8 @@ private fun snapshotText(snapshot: List<RequirementSnapshot>): String {
         val typeLabel = when (req.type) {
             "ability" -> "능력"
             "gadget" -> "가젯"
+            "state" -> "상태"
+            "title" -> "칭호"
             else -> req.type
         }
         val level = req.level?.let { " Lv.$it" } ?: ""

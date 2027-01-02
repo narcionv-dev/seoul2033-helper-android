@@ -94,6 +94,26 @@ class FixtureValidationTest {
     }
 
     @Test
+    fun stateAndTitleRequirementTypesAreAccepted() {
+        val root = json.parseToJsonElement(TestData.fixtureText("valid_full.json")).jsonObject
+        val choices = root["choices"]!! as JsonArray
+        val firstChoice = choices[0].jsonObject
+        // 2027-01-02 배치 2: requires.type 에 state(상태)·title(칭호) 를 추가했다.
+        for (type in listOf("state", "title")) {
+            val req = JsonObject(mapOf("type" to JsonPrimitive(type), "name" to JsonPrimitive("미쳐버림")))
+            val withReq = JsonObject(firstChoice + ("requires" to JsonArray(listOf(req))))
+            val modified = JsonObject(root + ("choices" to JsonArray(listOf(withReq))))
+            assertTrue(
+                "$type 타입이 허용돼야 합니다: ${EventSchemaValidator.schemaErrors(modified)}",
+                EventSchemaValidator.schemaErrors(modified).isEmpty()
+            )
+        }
+        val unknown = JsonObject(mapOf("type" to JsonPrimitive("trait"), "name" to JsonPrimitive("미쳐버림")))
+        val bad = JsonObject(firstChoice + ("requires" to JsonArray(listOf(unknown))))
+        assertTrue(EventSchemaValidator.schemaErrors(JsonObject(root + ("choices" to JsonArray(listOf(bad))))).isNotEmpty())
+    }
+
+    @Test
     fun extraFieldAtAnyLevelIsRejected() {
         val root = json.parseToJsonElement(TestData.fixtureText("valid_full.json")).jsonObject
         val withRootExtra = JsonObject(root + ("extraField" to JsonPrimitive("x")))

@@ -2,13 +2,17 @@
 # -*- coding: utf-8 -*-
 """서울 2033 헬퍼 — seore.org(부록 A) 인카운터 원문을 기존 사건 JSON 형식(events/*.json)으로 이식한다.
 
-첫 배치(batch 1) 50건. 원본: app/src/main/assets/community/seore_encounters.json
+batch 1 = 50건(2027-01-02, PR #8), batch 2 = 100건(2027-01-02). 원본: app/src/main/assets/community/seore_encounters.json
 
 변환 규칙(그룹 합의):
-  * 스키마(schema/event.schema.json)는 건드리지 않는다. 필드를 지어내지 않는다.
-  * label = 원문 선택지 문구 그대로. 같은 사건 안 라벨이 겹치는 원문 항목은 이 배치에서 제외(보류).
-  * requires = 원문 괄호 조건을 ability/gadget 으로만 옮긴다. 스키마의 두 타입에 넣을 수 없는
-    조건(예: '미쳐버림' 같은 상태·칭호)이 하나라도 있으면 그 사건은 보류한다.
+  * 스키마(schema/event.schema.json)는 batch 1 에서 건드리지 않았다. batch 2 에서 requires.type enum 에
+    state(상태)·title(칭호)만 추가했다(주인 결정 #296 ②, 예: '미쳐버림').
+  * label = 원문 선택지 문구 그대로. batch 2 에서 같은 사건 안 라벨이 겹치는 25건은 라벨 뒤에
+    분기명을 괄호로 붙여 구분한다(주인 결정 #296 ①, PR #4 방식 — 예: '네, 좋아요! (수레 수리 부탁)').
+    분기명은 원문의 소제목·부모 선택지 라벨·원문에 적힌 구획 이름에서만 따온다. 아래 BRANCH_NAMES 참고.
+  * requires = 원문 괄호 조건을 ability/gadget/state 로 옮긴다. batch 2 에서 분류가 안 되던 조건은
+    ability/gadget 으로 한 번 더 분류하고, 조건이 아닌 문구(확률·결과 서술·상태 수치 등)는 조건 없이
+    (requires 빈 배열) 이식한다(주인 결정 #296 ③). 버린 문구는 DROP_TOKENS 에 적어 둔다.
   * selectable = unknown (게임 화면의 초록/빨강 표시는 앱에서 확인하지 않았다).
   * chance = 전부 미확인(displayed/guide null, measured.rate null, samples 0).
     원문에 확률 숫자가 있으면 그 문장을 note 에만 그대로 인용하고 숫자를 확률 값으로 승격하지 않는다.
@@ -33,31 +37,81 @@ OUT_DIR = ROOT / "app" / "src" / "main" / "assets" / "events"
 
 CHECKED_AT = "2027-01-02"
 
-# 원문 조건 토큰 → 스키마 requires.type. 스키마 enum 이 ability|gadget 두 가지뿐이라
-# 상태·칭호(예: 미쳐버림)는 넣을 곳이 없어 해당 사건을 보류한다.
+# 원문 조건 토큰 → 스키마 requires.type.
 ABILITIES = {
     "날렵함", "교섭", "근력", "관찰력", "영어", "음악적 재능", "컴퓨터 기술", "은신술",
     "험악한 얼굴", "강력한 직감", "거짓말 탐지", "요리 실력", "기계공학", "자물쇠 따기",
     "웅변", "손재주", "회계학", "저격총 사격술", "통솔력", "응급처치", "도둑", "철학",
     "역사학", "유머", "술 셈", "마술", "불굴의 투지", "서울 생태 지식", "야생의 친구",
     "능숙한 거짓말", "순수한 얼굴", "유도", "로망",
+    # batch 2 에서 추가로 분류한 능력(주인 결정 #296 ③)
+    "전기기술", "사격술", "소매치기", "야간 시야", "정치학", "게임 실력", "낚시 실력",
 }
 GADGETS = {
     "돈", "권총", "조립식 저격소총", "살충제", "롱패딩", "오토바이", "의약품", "생고기",
     "MP3", "방독면", "풀떼기", "인터넷 연결", "삽", "통기타", "우산", "초콜릿", "각설탕",
     "진통제", "쿠키", "개박하", "휴대용 발전기", "화염 방사기", "성경", "맥주", "검찰 배지",
     "찍찍이", "오목이 요리법", "비건요리법", "리트리버",  # 리트리버 = 동료 개(기존 사건의 '강아지'와 같은 가젯 취급)
+    # batch 2 에서 추가로 분류한 가젯(주인 결정 #296 ③)
+    "불꽃 일렉 기타", "부목", "화염병", "전자기 펄스 수류탄", "아스피린", "대전차포",
+    # 원문이 가젯이라고 적은 것들: "실버 가젯 획득", "사자머리 가젯 획득", "진범, 실버 가젯 획득"
+    "실버", "사자머리", "진범",
+    # 동료(리트리버와 같은 가젯 취급): 원문에 '범창이 출동!', '적들을 쓸어버려! (독수리)', '초우에게 연락'
+    "범창이", "독수리", "초우",
 }
-# 상태·칭호라서 스키마 타입에 넣을 수 없는 토큰 — 이 토큰이 걸린 사건은 보류한다.
-UNSUPPORTED_TYPES = {"미쳐버림"}
+# 상태·칭호 — batch 2 에서 스키마 requires.type 에 state·title 을 추가했다(주인 결정 #296 ②).
+STATES = {"미쳐버림"}
+TITLES: set[str] = set()
+
+# 원문 표기 흔들림을 스키마에 쓰는 이름으로 맞춘다.
+NAME_ALIASES = {
+    "자물쇠따기": "자물쇠 따기",
+    "낚시실력": "낚시 실력",
+    "불꽃일렉기타": "불꽃 일렉 기타",
+    "서울생태지식": "서울 생태 지식",
+    "게임실력": "게임 실력",
+    "전기 기술": "전기기술",
+    "화염방사기": "화염 방사기",
+    "돈 한칸": "돈",
+    "돈 1칸": "돈",
+    "전자기 펄스 수류탄 2개": "전자기 펄스 수류탄",
+}
+# 스키마에 OR 표현이 없어 원문 문구를 이름 하나로 그대로 옮기는 조건(앞에 온 항목의 타입을 쓴다).
+OR_PHRASES = {
+    "맥주 or 요리 실력": "gadget",
+    "화염병 or 화염방사기": "gadget",
+    "화염 방사기 or 화염병": "gadget",
+}
+# 조건이 아닌 문구 — 확률 숫자, 결과·통과 서술, 능력/가젯이 아닌 수치·상태·소속.
+# 주인 결정 #296 ③ 에 따라 조건 없이(requires 빈 배열) 이식한다.
+DROP_TOKENS = {
+    # 확률 숫자
+    "5%", "10%", "30%", "50%", "60%", "80%", "100%",
+    "5% 확률로 잭팟", "50% 확률로 폭탄!", "50% 확률로 -멘탈 1칸",
+    # 통과·진행·종료 서술
+    "통과", "확률적으로 통과", "이어짐", "진행", "인카운터 종료",
+    # 결과 서술
+    "일정 확률로 멘탈 -1", "멘탈 1칸 잃고 통과", "방탄조끼 또는 체력을 잃고 통과",
+    "사격술 Lv.3이 있으면 돈을 얻고 통과", "손재주가 없다면 멘탈1을 잃고 손재주 획득",
+    "멘탈 피해를 받고 체력 전부 회복", "체력 1칸 회복 후 통과", "강력한 직감 보유시 찍어서 통과",
+    "멘탈 1칸과 돈 1칸을 얻고 통과",
+    # 등장·해금 서술
+    "85%확률을 뚫고 롱패딩을 획득했을 시 출몰", "첫 번째 조우에서 구매했어야만 가능",
+    "두 번째 시도부터 가능",
+    # 수치(체력·멘탈)
+    "체력", "멘탈", "-체력", "-체력 1칸", "체력 1칸", "멘탈 1칸",
+    # 상태·관계·소속(능력/가젯이 아님 — state 타입은 '미쳐버림'만 옮겼다)
+    "감기 획득", "두통", "좋은 평판", "예삐와 구면", "미군과 우호적", "교황군",
+    "기술자", "자연주의자",
+}
 
 DOC_LABELS = {
     "기본 인카운터", "확장팩 인카운터", "확장팩 인카운터 — 잠실 칼리파",
     "랜덤 인카운터 (대형 스토리·위기·하드·레벨·기간한정)", "조건부 인카운터",
 }
 
-# 이 배치에서 이식하는 50건 (제목이 기존 events 46건과 겹치는 9건, 라벨 중복 사건,
-# 조건 타입 미지원 사건은 제외).
+# batch 1(PR #8)에서 이식한 50건. 제목이 기존 events 46건과 겹치는 9건, 라벨 중복 사건,
+# 조건 타입 미지원 사건은 제외했다.
 BATCH1_IDS = [
     "seore_basic_004", "seore_basic_010", "seore_basic_011", "seore_basic_012",
     "seore_basic_014", "seore_basic_015", "seore_basic_016", "seore_basic_022",
@@ -74,6 +128,100 @@ BATCH1_IDS = [
     "seore_special_041", "seore_expansion_014", "seore_expansion_040",
 ]
 
+# batch 2(2027-01-02) 100건 = batch 1 보류 53건(규칙 ①②③ 적용) + 다음 후보 100건 중 47건.
+BATCH2_IDS = [
+    # --- 보류 53건: 선택지 라벨 중복 25건 (규칙 ① 분기명 부여)
+    "seore_basic_002", "seore_basic_007", "seore_basic_019", "seore_basic_031",
+    "seore_basic_044", "seore_basic_045", "seore_basic_048", "seore_basic_068",
+    "seore_basic_090", "seore_basic_094", "seore_basic_095", "seore_basic_099",
+    "seore_basic_100", "seore_basic_107", "seore_special_007", "seore_special_028",
+    "seore_conditional_012", "seore_expansion_018", "seore_expansion_037",
+    "seore_expansion_056", "seore_expansion_062", "seore_expansion_102",
+    "seore_jamsil_002", "seore_jamsil_003", "seore_jamsil_004",
+    # --- 보류 53건: 요구 조건 타입 미지원 2건 (규칙 ② state 타입 추가)
+    "seore_basic_056", "seore_basic_108",
+    # --- 보류 53건: 요구 조건 분류 불가 26건 (규칙 ③ 재분류 / 조건 없이 이식)
+    "seore_basic_017", "seore_basic_032", "seore_basic_038", "seore_basic_054",
+    "seore_basic_069", "seore_basic_076", "seore_basic_080", "seore_special_009",
+    "seore_special_010", "seore_special_020", "seore_special_022", "seore_special_023",
+    "seore_special_024", "seore_special_025", "seore_special_034", "seore_special_042",
+    "seore_conditional_011", "seore_conditional_031", "seore_expansion_005",
+    "seore_expansion_031", "seore_expansion_043", "seore_expansion_053",
+    "seore_expansion_060", "seore_expansion_066", "seore_expansion_087", "seore_jamsil_001",
+    # --- 다음 후보 100건 중 47건(문서별 번갈아 뽑음: basic 14 · special 6 · conditional 14 · expansion 13)
+    "seore_basic_003", "seore_special_008", "seore_conditional_001", "seore_expansion_003",
+    "seore_basic_005", "seore_special_016", "seore_conditional_002", "seore_expansion_004",
+    "seore_basic_006", "seore_special_030", "seore_conditional_003", "seore_expansion_006",
+    "seore_basic_008", "seore_special_038", "seore_conditional_005", "seore_expansion_007",
+    "seore_basic_009", "seore_special_043", "seore_conditional_006", "seore_expansion_008",
+    "seore_basic_013", "seore_special_044", "seore_conditional_007", "seore_expansion_009",
+    "seore_basic_018", "seore_conditional_008", "seore_expansion_011", "seore_basic_020",
+    "seore_conditional_009", "seore_expansion_012", "seore_basic_021", "seore_conditional_010",
+    "seore_expansion_013", "seore_basic_023", "seore_conditional_013", "seore_expansion_017",
+    "seore_basic_025", "seore_conditional_016", "seore_expansion_019", "seore_basic_035",
+    "seore_conditional_017", "seore_expansion_020", "seore_basic_037", "seore_conditional_020",
+    "seore_expansion_021", "seore_basic_043", "seore_conditional_021",
+]
+
+# 규칙 ① — 같은 사건 안에서 선택지 라벨이 겹치는 경우 라벨 뒤에 붙일 분기명.
+# 값은 원문 구조에서만 따온다: 원문의 소제목(####·굵은 줄), 부모 선택지 라벨, 원문에 적힌 구획 이름.
+# 원문 어디에도 맥락이 없는 첫 화면 선택지는 '처음 선택지'로 표시한다.
+BRANCH_NAMES: dict[str, dict[int, str]] = {
+    "seore_basic_002": {1: "읽어본다", 4: "무시한다", 2: "읽어본다", 5: "무시한다"},
+    "seore_basic_007": {4: "안볼래요!", 10: "이상한 남자", 15: "창조주 좀 불러와 보거라."},
+    "seore_basic_019": {0: "길리슈트", 2: "군복", 1: "길리슈트", 3: "군복"},
+    "seore_basic_031": {
+        3: "로망",
+        4: "각설탕+능숙한 거짓말+거짓말 탐지",
+        5: "로망을 판다고?",
+        6: "처음 선택지",
+    },
+    "seore_basic_044": {0: "처음 선택지", 5: "내지 않는다"},
+    "seore_basic_045": {4: "외적을 막는 것을 도와준다.", 5: "처음 선택지"},
+    "seore_basic_048": {3: "처음 선택지", 4: "한 번 더"},
+    "seore_basic_068": {1: "읽어본다", 3: "처음 선택지"},
+    "seore_basic_090": {
+        9: "흰 고라니 고기를 먹고 있는 약탈자",
+        15: "비둘기 고기를 먹고 있는 약탈자",
+        12: "흰 고라니 고기를 먹고 있는 약탈자",
+        17: "비둘기 고기를 먹고 있는 약탈자",
+    },
+    "seore_basic_094": {2: "무슨물건?", 4: "다시 만났을 때"},
+    "seore_basic_095": {0: "처음 선택지", 6: "다시 만났을 때"},
+    "seore_basic_099": {2: "민병대에게 다가간다.", 4: "처음 선택지"},
+    "seore_basic_100": {
+        10: "지원을 위해 왔다", 17: "협찬할게!",
+        7: "신자다.", 14: "지원을 위해 왔다", 21: "협찬할게!",
+    },
+    "seore_basic_107": {2: "처음 선택지", 10: "여기서 뭘 할 수 있지?"},
+    "seore_special_007": {8: "첫 번째 조우", 16: "두 번째 조우"},
+    "seore_special_028": {
+        4: "물고기 낚을 시", 14: "크라켄 낚을 시",
+        7: "배스 입질", 9: "크라켄 입질", 10: "크라켄 입질 후속",
+        8: "배스 입질", 12: "크라켄 입질 후속", 13: "크라켄 입질",
+    },
+    "seore_conditional_012": {0: "의약품", 1: "진통제"},
+    "seore_expansion_018": {
+        34: "전자기 펄스 수류탄을 판다고?", 36: "강화 수술은 뭐야?",
+        37: "첫 번째 문제", 41: "두 번째 문제",
+        46: "함정", 49: "어려울 것 같습니다.",
+    },
+    "seore_expansion_037": {
+        7: "작은 일개미 무리", 23: "병정 개미", 28: "방패병 개미", 40: "검객 개미",
+        36: "총을 쏜 뒤", 37: "총을 쏜 뒤", 38: "총을 쏜 뒤", 39: "총을 쏜 뒤",
+        41: "검객 개미", 42: "검객 개미", 43: "검객 개미", 44: "검객 개미",
+    },
+    "seore_expansion_056": {7: "담쟁이덩굴로 뒤덮인 방음벽", 10: "황소너구리의 소굴"},
+    "seore_expansion_062": {3: "골키퍼", 7: "수비수", 11: "미드필더", 15: "공격수"},
+    "seore_expansion_102": {12: "기술자 편", 16: "자연주의자 편"},
+    "seore_jamsil_002": {47: "38층 오염된 공기", 49: "39층 웅덩이", 51: "40층 부패한 냄새"},
+    "seore_jamsil_003": {
+        25: "54층 화염 방사 터렛", 28: "55층 대테러 로봇 전투부대",
+        30: "56층 전뇌침투바이러스", 33: "57층 극세 사이즈 곤충형 폭탄",
+    },
+    "seore_jamsil_004": {7: "65층 다트", 20: "72층 수영장"},
+}
+
 
 def clean(text: str) -> str:
     return re.sub(r"\s+", " ", (text or "")).strip()
@@ -84,26 +232,42 @@ def event_id(src_id: str) -> str:
     return "seore_ev_" + src_id[len("seore_"):]
 
 
+LEVEL_RES = (
+    re.compile(r"^(.*?)\s*(?:Lv\.?|Lvl\.?|레벨)\s*(\d+)$", re.I),
+    re.compile(r"^(.*?)\s*(\d+)\s*레벨$", re.I),
+)
+
+
 def parse_requires(tokens: list[str]) -> list[dict]:
     out: list[dict] = []
     for token in tokens:
         for part in re.split(r"[,+]", token):
-            part = clean(part)
+            part = clean(part).lstrip("+-").strip()
             if not part:
                 continue
+            if part in DROP_TOKENS:
+                continue
+            if part in OR_PHRASES:
+                out.append({"type": OR_PHRASES[part], "name": part})
+                continue
             level = None
-            m = re.match(r"^(.*?)\s*(?:Lv\.?|레벨)\s*(\d+)$", part, re.I)
-            if m:
-                part, level = clean(m.group(1)), int(m.group(2))
-            if part in UNSUPPORTED_TYPES:
-                raise ValueError(f"스키마 타입에 넣을 수 없는 조건: {part}")
-            if part in ABILITIES:
+            for regex in LEVEL_RES:
+                m = regex.match(part)
+                if m:
+                    part, level = clean(m.group(1)), int(m.group(2))
+                    break
+            name = NAME_ALIASES.get(part, part)
+            if name in STATES:
+                kind = "state"
+            elif name in TITLES:
+                kind = "title"
+            elif name in ABILITIES:
                 kind = "ability"
-            elif part in GADGETS:
+            elif name in GADGETS:
                 kind = "gadget"
             else:
                 raise ValueError(f"조건 분류 불가: {part}")
-            item: dict = {"type": kind, "name": part}
+            item: dict = {"type": kind, "name": name}
             if level is not None:
                 item["level"] = level
             out.append(item)
@@ -144,6 +308,7 @@ def build(encounter: dict) -> dict:
     src_id = encounter["id"]
     source_url = encounter["source"]["url"]
     notes = chance_notes(encounter)
+    branches = BRANCH_NAMES.get(src_id, {})
 
     keywords: list[str] = []
 
@@ -162,8 +327,12 @@ def build(encounter: dict) -> dict:
         add_keyword(kw)
 
     choices = []
-    for c in encounter["choices"]:
+    for index, c in enumerate(encounter["choices"]):
         label = clean(c["label"])
+        branch = branches.get(index)
+        if branch:
+            # 규칙 ①: 같은 사건 안 라벨 중복을 분기명으로 구분한다(PR #4 방식).
+            label = f"{label} ({branch})"
         result = clean(c["result"])
         choices.append({
             "label": label,
@@ -174,7 +343,7 @@ def build(encounter: dict) -> dict:
                 "guide": None,
                 "measured": {"rate": None, "samples": 0},
                 "status": "미확인",
-                "note": notes.get(label),
+                "note": notes.get(clean(c["label"])),
             },
             "outcome": {
                 "success": {"text": result, "gain": []},
@@ -188,6 +357,9 @@ def build(encounter: dict) -> dict:
 
     for c in choices:
         for req in c["requires"]:
+            # OR 문구는 검색 키워드로 쓰지 않는다(단일 낱말이 아님).
+            if " or " in req["name"]:
+                continue
             add_keyword(req["name"])
 
     return {
@@ -207,13 +379,17 @@ def build(encounter: dict) -> dict:
 def main() -> int:
     data = json.loads(SRC.read_text(encoding="utf-8"))
     by_id = {e["id"]: e for e in data["encounters"]}
-    missing = [i for i in BATCH1_IDS if i not in by_id]
+    ids = BATCH1_IDS + BATCH2_IDS
+    if len(set(ids)) != len(ids):
+        print("[FAIL] 배치 목록에 같은 id 가 두 번 있습니다")
+        return 1
+    missing = [i for i in ids if i not in by_id]
     if missing:
         print(f"[FAIL] 원본에 없는 id: {missing}")
         return 1
 
     written = 0
-    for src_id in BATCH1_IDS:
+    for src_id in ids:
         event = build(by_id[src_id])
         labels = [c["label"] for c in event["choices"]]
         if len(labels) != len(set(labels)):
@@ -228,7 +404,7 @@ def main() -> int:
         else:
             path.write_text(text, encoding="utf-8")
         written += 1
-    print(f"[OK] {written}건 {'검사' if '--check' in sys.argv else '작성'} 완료")
+    print(f"[OK] {written}건 {'검사' if '--check' in sys.argv else '작성'} 완료 (batch 1 {len(BATCH1_IDS)} + batch 2 {len(BATCH2_IDS)})")
     return 0
 
 
