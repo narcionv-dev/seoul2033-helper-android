@@ -34,6 +34,9 @@ sealed interface AppScreen {
     data object Home : AppScreen
     data class Detail(val eventId: String) : AppScreen
     data object Settings : AppScreen
+    data object CommunityList : AppScreen
+    data class EncounterDetail(val encounterId: String) : AppScreen
+    data class GuideDetail(val guideId: String) : AppScreen
 }
 
 @Composable
@@ -42,7 +45,14 @@ fun HelperApp(state: HelperState) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val prefs = remember { SharedPreferencesStore(context) }
 
-    var screen by remember { mutableStateOf<AppScreen>(AppScreen.Home) }
+    var backStack by remember { mutableStateOf(listOf<AppScreen>(AppScreen.Home)) }
+    val screen = backStack.last()
+    fun navigate(target: AppScreen) {
+        backStack = backStack + target
+    }
+    fun goBack() {
+        if (backStack.size > 1) backStack = backStack.dropLast(1)
+    }
     var hasOverlayPermission by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
     var floatingRunning by remember { mutableStateOf(FloatingOverlayService.isRunning) }
     var overlayDeniedNotice by remember { mutableStateOf(false) }
@@ -159,13 +169,16 @@ fun HelperApp(state: HelperState) {
         when (val current = screen) {
             AppScreen.Home -> HomeScreen(
                 state = state,
-                onOpenEvent = { eventId -> screen = AppScreen.Detail(eventId) },
-                onOpenSettings = { screen = AppScreen.Settings }
+                onOpenEvent = { eventId -> navigate(AppScreen.Detail(eventId)) },
+                onOpenSettings = { navigate(AppScreen.Settings) },
+                onOpenCommunity = { navigate(AppScreen.CommunityList) },
+                onOpenEncounter = { encounterId -> navigate(AppScreen.EncounterDetail(encounterId)) },
+                onOpenGuide = { guideId -> navigate(AppScreen.GuideDetail(guideId)) }
             )
             is AppScreen.Detail -> DetailScreen(
                 state = state,
                 eventId = current.eventId,
-                onBack = { screen = AppScreen.Home }
+                onBack = { goBack() }
             )
             AppScreen.Settings -> SettingsScreen(
                 state = state,
@@ -176,12 +189,28 @@ fun HelperApp(state: HelperState) {
                 onEnableFloating = { enableFloating() },
                 onDisableFloating = { disableFloating() },
                 onRequestNotificationPermission = { requestNotificationPermission() },
-                onBack = { screen = AppScreen.Home }
+                onBack = { goBack() }
+            )
+            AppScreen.CommunityList -> CommunityListScreen(
+                state = state,
+                onOpenEncounter = { encounterId -> navigate(AppScreen.EncounterDetail(encounterId)) },
+                onOpenGuide = { guideId -> navigate(AppScreen.GuideDetail(guideId)) },
+                onBack = { goBack() }
+            )
+            is AppScreen.EncounterDetail -> EncounterDetailScreen(
+                state = state,
+                encounterId = current.encounterId,
+                onBack = { goBack() }
+            )
+            is AppScreen.GuideDetail -> GuideDetailScreen(
+                state = state,
+                guideId = current.guideId,
+                onBack = { goBack() }
             )
         }
     }
 
-    BackHandler(enabled = screen != AppScreen.Home) {
-        screen = AppScreen.Home
+    BackHandler(enabled = backStack.size > 1) {
+        goBack()
     }
 }

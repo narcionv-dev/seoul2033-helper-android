@@ -26,10 +26,13 @@
 schema/                         확정 스키마 v2 원본 (ZIP 그대로, 수정 금지)
 scripts/
   validate_fixtures.py          Draft202012Validator + FormatChecker 로 17개 픽스처 vs expected.json
+  validate_community_data.py    assets/community 통합 공략 데이터 정적 검증(건수·확률 null·출처·충돌)
+  parse_integrated_guide.py     통합 공략 마크다운(첨부) → assets/community/*.json 재생성 스크립트
   check_manifest.py             Manifest 정적 검증 (금지 권한·구성요소, specialUse property, 리시버 금지)
 app/src/main/
   AndroidManifest.xml           SYSTEM_ALERT_WINDOW·FOREGROUND_SERVICE·FOREGROUND_SERVICE_SPECIAL_USE·POST_NOTIFICATIONS 만
   assets/events/*.json          사건 1개 = 파일 1개 (나무위키 서울 2033 랜덤 인카운터 실데이터 46건)
+  assets/community/*.json       통합 공략(2027-01-02): 부록 A seore.org 336건 · 부록 B 6문서 · 부록 C 디시 글 13개 · 충돌 3건 (사건 스키마와 분리)
   java/com/kkabi/seoul2033helper/
     data/       Models · EventSchemaValidator(Draft 2020-12 동등 규칙 + 날짜 format) · EventParser · EventLoader · EventRepository
     search/     TextNormalizer · SearchIndex(사건명·keywords·선택지 label 정확/부분) · RecentSearchStore(최대 10) · FavoriteStore
@@ -114,6 +117,9 @@ python3 scripts/validate_fixtures.py
 # 2) Manifest 정적 검증
 python3 scripts/check_manifest.py app/src/main/AndroidManifest.xml
 
+# 2-1) 통합 공략(커뮤니티 데이터) 정적 검증
+python3 scripts/validate_community_data.py
+
 # 3) 단위 테스트 + debug APK (JDK 17, Android SDK 35 필요)
 ./gradlew testDebugUnitTest --no-daemon
 ./gradlew assembleDebug --no-daemon
@@ -135,6 +141,18 @@ python3 scripts/check_manifest.py app/src/main/AndroidManifest.xml
 
 샘플(가짜 수치) 3개는 앱 화면에 섞이지 않도록 자산에서 제거하고, 가중 추정·검색 단위 테스트용으로만
 `app/src/test/resources/sample-events/` 에 남겼다.
+
+## 데이터 안내 2 — 통합 공략(2027-01-02 대량 반영)
+
+`app/src/main/assets/community/` 에 통합 공략 프롬프트(2027-01-02)의 자료를 **별도 데이터셋**으로 보관한다. 기존 `schema/` 와 `assets/events/` 46건(나무위키)은 수정하지 않았고, `FixtureValidationTest` 의 `namu.wiki` 호스트 검사도 그대로 통과한다.
+
+- `seore_encounters.json` — 부록 A 서울 통신망(seore.org) 커뮤니티 위키 랜덤 인카운터 **336건** (기본 114 · 스토리/위기/하드/레벨/기간한정 51 · 조건부 50 · 확장팩 116 · 잠실 칼리파 5). 문서·구역·제목·요약·선택지/요구 조건/결과(원문 불릿)·키워드·원문 URL·원문 본문 보존. `chance.displayed`/`guide`/`measured` 는 모두 `null`, `status="미확인"`. 위키 원문에 숫자 `%`가 적힌 문장(42건)만 `numericMentions`/`guideNote` 로 분리.
+- `guides_appendix_b.json` — 부록 B 보완 공략 6문서(기본 시스템, 메인 스토리·엔딩, 언더월드·프린세슘 메이커, 업적·해금·수집, 확률·조건부 인카운터, 머리말). 항목별 출처 URL과 `uncertainty` 메모, 원문 마크다운 보존.
+- `guides_appendix_c.json` — 부록 C 디시인사이드 공략 글 13개(본문 11 + 이미지 글 88815·88203 은 `status="미확인"` 으로 내용 없이 표시) + 제외 글 69918 기록. 유저 공략·인게임 대조 미실시·오래된 글 패치 변동 가능 메모 보존.
+- `integrated_conflicts.json` — 수치·서술 충돌 3건(프린세슘 '현상금 사냥꾼' 무술 63 vs 65, 수유동 탐사 획득법 부록 B vs C, 카지노 로얄 RTP 작성자 계산 구분)을 양쪽 값·원문 인용·출처와 함께 보존.
+- 기존 46건과 제목이 겹치는 부록 A 9개 항목은 덮어쓰지 않고 `relatedNamuIds` 로 병렬 출처만 표시한다.
+- 앱 홈 검색과 플로팅 버블 미니 검색이 나무위키 46건과 함께 부록 A/B/C·충돌 기록을 찾는다. 상단 `공략 자료` 에서 문서별 목록·상세를 오프라인으로 열람한다.
+- 자세한 파싱 규칙·건수·검증은 `docs/integrated-guide-2027-01-02.md` 참고. 자동조작·OCR·접근성·네트워크 권한 추가 없음(`AndroidManifest.xml` 무변경).
 
 ## 후속 이슈 후보
 

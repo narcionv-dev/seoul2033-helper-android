@@ -45,14 +45,21 @@ import com.kkabi.seoul2033helper.MainActivity
 import com.kkabi.seoul2033helper.R
 import com.kkabi.seoul2033helper.data.Chance
 import com.kkabi.seoul2033helper.data.Choice
+import com.kkabi.seoul2033helper.data.CommunityData
+import com.kkabi.seoul2033helper.data.CommunityRepository
+import com.kkabi.seoul2033helper.data.ConflictEntry
 import com.kkabi.seoul2033helper.data.EventFile
 import com.kkabi.seoul2033helper.data.EventRepository
+import com.kkabi.seoul2033helper.data.GuideDoc
 import com.kkabi.seoul2033helper.data.Requirement
+import com.kkabi.seoul2033helper.data.SeoreEncounter
 import com.kkabi.seoul2033helper.records.EstimateCalculator
 import com.kkabi.seoul2033helper.records.RecordStore
 import com.kkabi.seoul2033helper.records.WeightedEstimate
 import com.kkabi.seoul2033helper.records.formatPercent
 import com.kkabi.seoul2033helper.records.formatPercentOrNone
+import com.kkabi.seoul2033helper.search.CommunityHit
+import com.kkabi.seoul2033helper.search.CommunityIndex
 import com.kkabi.seoul2033helper.search.SearchIndex
 import com.kkabi.seoul2033helper.storage.AppPrefKeys
 import com.kkabi.seoul2033helper.storage.SharedPreferencesStore
@@ -84,6 +91,7 @@ class FloatingOverlayService : Service() {
     private var foregroundStarted = false
     private var recordStore: RecordStore? = null
     private var searchIndex: SearchIndex = SearchIndex(emptyList())
+    private var communityIndex: CommunityIndex = CommunityIndex(CommunityData.EMPTY)
     private var events: List<EventFile> = emptyList()
     private var currentQuery: String = ""
 
@@ -351,11 +359,13 @@ class FloatingOverlayService : Service() {
         }
 
         scope.launch {
-            val report = withContext(Dispatchers.IO) {
-                EventRepository(applicationContext).loadFromAssets()
+            val (report, communityData) = withContext(Dispatchers.IO) {
+                EventRepository(applicationContext).loadFromAssets() to
+                    CommunityRepository(applicationContext).loadFromAssets()
             }
             events = report.loaded
             searchIndex = SearchIndex(report.loaded)
+            communityIndex = CommunityIndex(communityData)
             if (state.expanded) renderResults(currentQuery)
         }
     }
@@ -962,7 +972,7 @@ class FloatingOverlayService : Service() {
             // 요약 화면에서 돌아오면 요약 내용을 비워 메모리·시야 정리
             summary.removeAllViews()
         }
-        if (events.isEmpty()) {
+        if (events.isEmpty() && communityIndex.encounterCount == 0) {
             addSelectableRow(container, textView("데이터를 불러오는 중입니다…", 13f, 0xFF374151.toInt()))
             return
         }
@@ -972,10 +982,9 @@ class FloatingOverlayService : Service() {
             return
         }
         val hits = searchIndex.search(trimmed).take(5)
-        if (hits.isEmpty()) {
-            addSelectableRow(container, textView("검색 결과 없음", 13f, 0xFF374151.toInt()))
-            return
-        }
+        val communityHits = communityIndex.search(trimmed, limit = 5)
+        // 사건(나무위키 46건) + 커뮤니티 공략(부록 A/B/C·충돌 기록)을 합쳐 정확 일치를 우선으로 최대 5건 표시
+        val rows = mutableListOf<Pair<Boolean, View>>()
         for (hit in hits) {
             val labels = hit.event.choices.joinToString(" / ") { it.label }
             val row = textView("${hit.event.event.title}\n선택지: $labels", 13f, 0xFF1B2A4A.toInt()).apply {
@@ -988,10 +997,38 @@ class FloatingOverlayService : Service() {
                     showSummary(hit.event)
                 }
             }
+            rows.add(hit.exact to row)
+        }
+        for (hit in communityHits) {
+            val label = if (hit.encounter != null) {
+                "${hit.encounter.title}\n[${hit.badge}] ${hit.snippet.take(50)}"
+            } else if (hit.guide != null) {
+                "${hit.guide.title}\n[${hit.badge}] ${hit.snippet.take(50)}"
+            } else {
+                "${hit.title}\n[${hit.badge}] ${hit.snippet.take(50)}"
+            }
+            val row = textView(label, 13f, 0xFF1B2A4A.toInt()).apply {
+                setBackgroundColor(0xFFEEF2FF.toInt())
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+                isClickable = true
+                contentDescription = "커뮤니티 공략 열기: ${hit.title}"
+                setOnClickListener {
+                    releaseSearchFocus()
+                    showCommunityHit(hit)
+                }
+            }
+            rows.add(hit.exact to row)
+        }
+        val ordered = rows.sortedByDescending { it.first }.take(5)
+        if (ordered.isEmpty()) {
+            addSelectableRow(container, textView("검색 결과 없음", 13f, 0xFF374151.toInt()))
+            return
+        }
+        for ((_, view) in ordered) {
             val lp = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(4); bottomMargin = dp(4) }
-            container.addView(row, lp)
+            container.addView(view, lp)
         }
     }
 
@@ -1082,6 +1119,102 @@ class FloatingOverlayService : Service() {
             }
         }
         addSelectableRow(container, backRow)
+    }
+
+    private fun showCommunityHit(hit: CommunityHit) {
+        val container = summaryContainer ?: return
+        container.removeAllViews()
+        resultsContainer?.visibility = View.GONE
+        container.visibility = View.VISIBLE
+        val enc = hit.encounter
+        val doc = hit.guide
+        val conflict = hit.conflict
+        when {
+            enc != null -> renderEncounterSummary(container, enc)
+            doc != null -> renderGuideSummary(container, doc)
+            conflict != null -> renderConflictSummary(container, conflict)
+        }
+        val backRow = textView("← 검색 결과로 돌아가기", 13f, 0xFF1B2A4A.toInt(), bold = true).apply {
+            setPadding(dp(6), dp(10), dp(6), dp(6))
+            isClickable = true
+            setOnClickListener {
+                summaryContainer?.removeAllViews()
+                summaryContainer?.visibility = View.GONE
+                resultsContainer?.visibility = View.VISIBLE
+                renderResults(currentQuery)
+            }
+        }
+        addSelectableRow(container, backRow)
+    }
+
+    private fun renderEncounterSummary(container: LinearLayout, e: SeoreEncounter) {
+        addTextLine(container, e.title, 15f, 0xFF1B2A4A.toInt(), bold = true)
+        val badge = "[부록 A · ${e.docLabel}" + (if (e.section.isNotBlank()) " · ${e.section}" else "") + "]"
+        addTextLine(container, badge, 12f, 0xFF374151.toInt())
+        addTextLine(container, "출처: ${e.source.url} (확인일 ${e.source.checkedAt})", 11f, 0xFF374151.toInt())
+        addTextLine(container, e.source.nature, 11f, 0xFF6B7280.toInt())
+        if (e.relatedNamuIds.isNotEmpty()) {
+            addTextLine(
+                container,
+                "병렬 출처: 같은 제목·취지의 나무위키 실데이터가 별도로 있음(덮어쓰지 않음): ${e.relatedNamuIds.joinToString(", ")}",
+                11f, 0xFF6B7280.toInt()
+            )
+        }
+        addTextLine(container, "확률: 표시 미확인 · 가이드 확정 미확인 · 실측 미확인 (추정 안 함)", 12f, 0xFF374151.toInt(), bold = true)
+        if (!e.chance.guideNote.isNullOrBlank()) {
+            addTextLine(container, e.chance.guideNote, 11f, 0xFF6B7280.toInt())
+        }
+        for (m in e.chance.numericMentions.take(3)) {
+            addTextLine(container, " · 원문 숫자 문장: $m", 11f, 0xFF6B7280.toInt())
+        }
+        addTextLine(container, "요약: ${e.summary}", 12f, 0xFF374151.toInt())
+        if (e.choices.isNotEmpty()) {
+            addTextLine(container, "선택지·조건·결과 (원문 불릿 ${e.choices.size}개)", 12f, 0xFF374151.toInt(), bold = true)
+            for (c in e.choices) {
+                val indent = "  ".repeat((c.depth - 1).coerceIn(0, 2))
+                val req = if (c.requirements.isNotEmpty()) " [요구: ${c.requirements.joinToString(", ")}]" else ""
+                var line = "$indent· ${c.label}$req"
+                if (c.result.isNotBlank()) line += " → ${c.result}"
+                addTextLine(container, line, 12f, 0xFF374151.toInt())
+                if (c.detail.isNotBlank()) {
+                    addTextLine(container, "$indent   ${c.detail}", 11f, 0xFF6B7280.toInt())
+                }
+            }
+        }
+        addTextLine(container, "원문 본문", 12f, 0xFF374151.toInt(), bold = true)
+        addTextLine(container, if (e.rawBody.isBlank()) "(원문 본문 없음)" else e.rawBody, 11f, 0xFF374151.toInt())
+    }
+
+    private fun renderGuideSummary(container: LinearLayout, g: GuideDoc) {
+        addTextLine(container, g.title, 15f, 0xFF1B2A4A.toInt(), bold = true)
+        val badge = if (g.appendix == "C") "[부록 C · 디시 글 ${g.postNo ?: ""}]" else "[부록 B · 보완 공략]"
+        addTextLine(container, badge, 12f, 0xFF374151.toInt())
+        if (!g.meta.isNullOrBlank()) addTextLine(container, g.meta, 11f, 0xFF374151.toInt())
+        if (!g.url.isNullOrBlank()) addTextLine(container, "출처: ${g.url}", 11f, 0xFF374151.toInt())
+        addTextLine(container, g.nature, 11f, 0xFF6B7280.toInt())
+        if (g.status == "미확인") {
+            addTextLine(
+                container,
+                "미확인(본문 없음): ${g.statusNote ?: "이미지 글이라 본문 텍스트 없음"}",
+                12f, 0xFFB3261E.toInt(), bold = true
+            )
+        }
+        if (!g.uncertainty.isNullOrBlank()) {
+            addTextLine(container, "불확실성·주의: ${g.uncertainty}", 11f, 0xFF6B7280.toInt())
+        }
+        addTextLine(container, "원문 그대로", 12f, 0xFF374151.toInt(), bold = true)
+        addTextLine(container, if (g.rawMarkdown.isBlank()) "(본문 없음)" else g.rawMarkdown, 11f, 0xFF374151.toInt())
+    }
+
+    private fun renderConflictSummary(container: LinearLayout, c: ConflictEntry) {
+        addTextLine(container, c.topic, 15f, 0xFF1B2A4A.toInt(), bold = true)
+        addTextLine(container, "[충돌 기록 · 양쪽 값 보존]", 12f, 0xFFB3261E.toInt(), bold = true)
+        for (v in c.values) {
+            addTextLine(container, "· ${v.sourceLabel}", 12f, 0xFF374151.toInt(), bold = true)
+            addTextLine(container, "   값: ${v.value}", 12f, 0xFF374151.toInt())
+            if (v.quote.isNotBlank()) addTextLine(container, "   원문: ${v.quote}", 11f, 0xFF374151.toInt())
+        }
+        if (c.note.isNotBlank()) addTextLine(container, c.note, 11f, 0xFF6B7280.toInt())
     }
 
     private fun addTextLine(parent: LinearLayout, text: String, sizeSp: Float, color: Int, bold: Boolean = false) {

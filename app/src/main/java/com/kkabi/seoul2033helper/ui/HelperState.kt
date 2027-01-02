@@ -5,12 +5,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.kkabi.seoul2033helper.data.Choice
+import com.kkabi.seoul2033helper.data.CommunityData
+import com.kkabi.seoul2033helper.data.CommunityRepository
 import com.kkabi.seoul2033helper.data.EventFile
 import com.kkabi.seoul2033helper.data.EventRepository
 import com.kkabi.seoul2033helper.data.LoadReport
 import com.kkabi.seoul2033helper.records.AttemptRecord
 import com.kkabi.seoul2033helper.records.EstimateCalculator
 import com.kkabi.seoul2033helper.records.RecordStore
+import com.kkabi.seoul2033helper.search.CommunityIndex
 import com.kkabi.seoul2033helper.search.FavoriteStore
 import com.kkabi.seoul2033helper.search.RecentSearchStore
 import com.kkabi.seoul2033helper.search.SearchIndex
@@ -29,6 +32,10 @@ class HelperState(private val appContext: Context) {
     var loadReport by mutableStateOf(LoadReport.EMPTY)
         private set
     var searchIndex by mutableStateOf(SearchIndex(emptyList()))
+        private set
+    var community by mutableStateOf(CommunityData.EMPTY)
+        private set
+    var communityIndex by mutableStateOf(CommunityIndex(CommunityData.EMPTY))
         private set
     var loaded by mutableStateOf(false)
         private set
@@ -57,6 +64,10 @@ class HelperState(private val appContext: Context) {
             val report = withContext(Dispatchers.IO) { EventRepository(appContext).loadFromAssets() }
             loadReport = report
             searchIndex = SearchIndex(report.loaded)
+            // 통합 공략(부록 A/B/C·충돌 기록)은 사건 스키마와 분리된 자산에서 읽는다.
+            val communityData = withContext(Dispatchers.IO) { CommunityRepository(appContext).loadFromAssets() }
+            community = communityData
+            communityIndex = CommunityIndex(communityData)
             loaded = true
         } finally {
             loading = false

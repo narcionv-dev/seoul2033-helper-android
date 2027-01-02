@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "dataset": "integrated_conflicts",
+  "title": "자료 간 충돌 기록 — 양쪽 모두 보존",
+  "collectedAt": "2027-01-02",
+  "note": "자료끼리 수치·서술이 충돌할 때 임의로 하나를 고르지 않고 양쪽 출처·값·원문 인용을 모두 보존한다.",
+  "conflicts": [
+    {
+      "id": "conflict_princesseum_bounty_hunter_martial",
+      "topic": "프린세슘 메이커 '현상금 사냥꾼' 엔딩 조건 — 무술 수치",
+      "keywords": [
+        "현상금 사냥꾼",
+        "프린세슘",
+        "무술",
+        "엔딩",
+        "63",
+        "65"
+      ],
+      "values": [
+        {
+          "sourceLabel": "부록 B — 2024-05-06 공식 힌트 / 2026-08-15 나무위키 엔딩 문서",
+          "value": "무술 63",
+          "quote": "무술·기술·지성 63 및 감성 50이면 현상금 사냥꾼",
+          "ref": "guide_b_4",
+          "refTitle": "서울 2033 확장팩 보완: 언더월드·프린세슘 메이커",
+          "sources": [
+            "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EC%96%B8%EB%8D%94%20%EC%9B%94%EB%93%9C",
+            "https://lifeculture.tistory.com/786",
+            "https://lifeculture.tistory.com/935",
+            "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B0%B8%EC%9B%90/%ED%94%84%EB%A6%B0%EC%84%B8%EC%8A%98%20%EB%A9%94%EC%9D%B4%EC%BB%A4",
+            "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%ED%94%84%EB%A6%B0%EC%84%B8%EC%8A%98%20%EB%A9%94%EC%9D%B4%EC%BB%A4",
+            "https://seoul2033.tistory.com/40",
+            "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%ED%94%84%EB%A6%B0%EC%84%B8%EC%8A%98%20%EB%A9%94%EC%9D%B4%EC%BB%A4/%EC%97%94%EB%94%A9",
+            "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EC%97%85%EC%A0%81/%ED%94%84%EB%A6%B0%EC%84%B8%EC%8A%98%20%EB%A9%94%EC%9D%B4%EC%BB%A4",
+            "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EC%97%85%EC%A0%85/%ED%94%84%EB%A6%B0%EC%84%B8%EC%8A%98%20%EB%A9%94%EC%9D%B4%EC%BB%A4"
+          ]
+        },
+        {
+          "sourceLabel": "부록 B — 나무위키 업적 문서",
+          "value": "무술 65",
+          "quote": "현상금 사냥꾼 엔딩 조건은 2024 공식 힌트와 2026년 나무위키 엔딩 문서가 무술 63이라고 적지만, 나무위키 업적 문서는 무술 65로 적는다.",
+          "ref": "guide_b_4",
+          "refTitle": "서울 2033 확장팩 보완: 언더월드·프린세슘 메이커",
+          "sources": [
+            "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EC%96%B8%EB%8D%94%20%EC%9B%94%EB%93%9C",
+            "https://lifeculture.tistory.com/786",
+            "https://lifeculture.tistory.com/935",
+            "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B0%B8%EC%9B%90/%ED%94%84%EB%A6%B0%EC%84%B8%EC%8A%98%20%EB%A9%94%EC%9D%B4%EC%BB%A4",
+            "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%ED%94%84%EB%A6%B0%EC%84%B8%EC%8A%98%20%EB%A9%94%EC%9D%B4%EC%BB%A4",
+            "https://seoul2033.tistory.com/40",
+            "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%ED%94%84%EB%A6%B0%EC%84%B8%EC%8A%98%20%EB%A9%94%EC%9D%B4%EC%BB%A4/%EC%97%94%EB%94%A9",
+            "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EC%97%85%EC%A0%81/%ED%94%84%EB%A6%B0%EC%84%B8%EC%8A%98%20%EB%A9%94%EC%9D%B4%EC%BB%A4",
+            "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EC%97%85%EC%A0%85/%ED%94%84%EB%A6%B0%EC%84%B8%EC%8A%98%20%EB%A9%94%EC%9D%B4%EC%BB%A4"
+          ]
+        }
+      ],
+      "note": "공식 발표가 더 이르므로 최신 수치 확정 불가. 안전 목표로 65를 고려할 수 있으나 이는 권장 여유치이지 확정 조건이 아니다. 임의로 하나를 고르지 않고 양쪽을 모두 표시한다."
+    },
+    {
+      "id": "conflict_suyudong_exploration_acquisition",
+      "topic": "수유동 탐사(드랍 이야기) 획득법",
+      "keywords": [
+        "수유동 탐사",
+        "수유동",
+        "망원역",
+        "망원동",
+        "자물쇠따기",
+        "드랍이야기"
+      ],
+      "values": [
+        {
+          "sourceLabel": "부록 B — 나무위키 유저 공략(확률·조건부 인카운터 보완)",
+          "value": "망원역 모텔에서 잠을 청할 때 1% 확률로 획득",
+          "quote": "망원역 모텔에서 잠을 청할 때 ‘수유동 탐사’를 1% 확률로 얻는다",
+          "ref": "guide_b_6",
+          "refTitle": "확률·조건부 인카운터 보완 (2027-01-02 기준)",
+          "sources": [
+            "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+            "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EC%9D%B4%EC%95%BC%EA%B8%B0%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+            "https://namu.wiki/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EC%96%B8%EB%8D%94%20%EC%9B%94%EB%93%9C",
+            "https://lifeculture.tistory.com/797",
+            "https://lifeculture.tistory.com/882",
+            "https://lifeculture.tistory.com/786",
+            "https://lifeculture.tistory.com/793",
+            "https://lifeculture.tistory.com/808"
+          ]
+        },
+        {
+          "sourceLabel": "부록 C — 디시인사이드 글 73405(2024-06-29, latte)",
+          "value": "망원동 조사 인카운터에서 '카페/모텔 위층으로 올라간다' 선택, 필요 가젯 자물쇠따기",
+          "quote": "인카: 망원동 조사 인카운터 / 얻는 법: 마지막에 카페/모텔 위층으로 올라간다 선택 / 필요 가젯: 자물쇠따기",
+          "ref": "guide_c_73405",
+          "refTitle": "드랍이야기(모험 중 발견 이야기) 19개 획득법",
+          "sources": [
+            "https://gall.dcinside.com/mgallery/board/view/?id=seoul2033&no=73405"
+          ]
+        }
+      ],
+      "note": "부록 C 원문도 '보조 자료(나무위키)에는 망원역 모텔에서 잠을 청할 때 1% 확률로 적혀 있어 서술이 달라요. 어느 쪽이 최신인지는 미확인.'이라고 명시한다. 양쪽 서술을 모두 보존한다."
+    },
+    {
+      "id": "conflict_casino_royal_rtp_author_calc",
+      "topic": "카지노 로얄 RTP(환수율) — 작성자 계산값과 인게임 공개값 구분",
+      "keywords": [
+        "카지노 로얄",
+        "RTP",
+        "환수율",
+        "바카라",
+        "러시안 룰렛"
+      ],
+      "values": [
+        {
+          "sourceLabel": "부록 C — 디시인사이드 글 84004(2026-05-21)",
+          "value": "RTP 순위: 바카라 100.00~200.00%, 러시안 룰렛 4발 129.20% 등 (작성자 계산)",
+          "quote": "원문 기준 RTP(환수율) = 유저가 100개를 걸었을 때 평균적으로 돌려받는 비율.",
+          "ref": "guide_c_84004",
+          "refTitle": "카지노 로얄 완벽 정리",
+          "sources": [
+            "https://gall.dcinside.com/mgallery/board/view/?id=seoul2033&no=84004"
+          ]
+        },
+        {
+          "sourceLabel": "부록 C — 불확실성·주의",
+          "value": "RTP는 작성자 계산이며 게임 내부 수치가 공개된 것은 아님",
+          "quote": "확률 수치는 인게임 공개값(드랍이야기 n%)과 작성자가 계산한 값(RTP)이 섞여 있어요. RTP는 작성자 계산이며 게임 내부 수치가 공개된 것은 아니에요.",
+          "ref": "guide_c_84004",
+          "refTitle": "카지노 로얄 완벽 정리",
+          "sources": [
+            "https://gall.dcinside.com/mgallery/board/view/?id=seoul2033&no=84004"
+          ]
+        }
+      ],
+      "note": "작성자 계산 RTP를 공식/인게임 확률처럼 다루지 않도록 두 서술을 함께 표시한다."
+    }
+  ]
+}
