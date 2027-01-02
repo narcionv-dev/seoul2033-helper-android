@@ -25,13 +25,13 @@
       "selectable": "unknown",
       "chance": {
         "displayed": null,
-        "guide": 83,
+        "guide": null,
         "measured": {
           "rate": null,
           "samples": 0
         },
-        "status": "확인",
-        "note": "각주: 기본 확률에 관찰력 레벨에 따라 증가, 4레벨 기준 83%."
+        "status": "미확인",
+        "note": "정정(2027-01-02 APK 5.6.0·7.0.0 대조): 이 선택지는 관찰력 요구량(진행도/15+1) 조건으로 확인됐고 자체 확률 판정은 확인되지 않아 기존 guide 83%를 내렸다. 83%는 별도 선택지 안전한 경로를 찾아본다의 식과 맞는다."
       },
       "outcome": {
         "success": {
@@ -58,7 +58,7 @@
           "version": null
         }
       ],
-      "checked_at": "2027-01-01"
+      "checked_at": "2027-01-02"
     },
     {
       "label": "안전한 경로를 찾아본다.",
@@ -71,13 +71,19 @@
       "selectable": "unknown",
       "chance": {
         "displayed": null,
-        "guide": null,
+        "guide": 83,
         "measured": {
           "rate": null,
           "samples": 0
         },
-        "status": "미확인",
-        "note": null
+        "status": "확인",
+        "note": "APK 5.6.0·7.0.0 코드 근거: 성공 확률 (관찰력+1)/(관찰력+2), 관찰력 Lv.4에서 약 83.3%. 기존에 안전하게 빠져 나간다에 붙어 있던 guide 83%를 이 선택지로 옮겼다. requires의 미로 찾기와 곡선 능력치 관찰력이 달라 검수 필요.",
+        "curve": {
+          "stat": "관찰력",
+          "a": 1,
+          "b": 2,
+          "note": "APK 5.6.0·7.0.0 판정식 (관찰력+1)/(관찰력+2)"
+        }
       },
       "outcome": {
         "success": {
@@ -101,7 +107,7 @@
           "version": null
         }
       ],
-      "checked_at": "2027-01-01"
+      "checked_at": "2027-01-02"
     },
     {
       "label": "모조리 파괴한다.",
