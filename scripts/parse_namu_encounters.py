@@ -319,9 +319,7 @@ def build(source: Path, repo_root: Path) -> dict[str, Any]:
         pack_counts[e["pack"]["key"]] = pack_counts.get(e["pack"]["key"], 0) + 1
         chance = parse_chance(e["chanceRaw"])
         title = e["title"]
-        keywords = dedupe(
-            [title, e["pack"]["label"]] + tokens_for_keywords(title) + [e["titleRaw"]]
-        )
+        keywords = dedupe([title] + tokens_for_keywords(title))
         encounters.append({
             "id": eid,
             "pack": e["pack"]["key"],
