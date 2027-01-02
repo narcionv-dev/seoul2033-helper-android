@@ -37,6 +37,7 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenCommunity: () -> Unit,
     onOpenEncounter: (String) -> Unit,
+    onOpenNamuEncounter: (String) -> Unit,
     onOpenGuide: (String) -> Unit
 ) {
     val hits = state.searchIndex.search(state.query, state.favoriteIds, state.favoritesOnly)
@@ -71,7 +72,7 @@ fun HomeScreen(
             value = state.query,
             onValueChange = { state.query = it },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("사건명·키워드·선택지 검색 (나무위키 46건 + 커뮤니티 336건)") },
+            label = { Text("사건명·키워드·선택지 검색 (나무위키 46건 + 커뮤니티 ${state.communityIndex.encounterCount}건 + 나무위키 확장팩 ${state.communityIndex.namuEncounterCount}건)") },
             singleLine = true,
             trailingIcon = {
                 if (state.query.isNotEmpty()) {
@@ -152,7 +153,8 @@ fun HomeScreen(
                         text = "부록 A 서울 통신망(seore.org) 인카운터 ${state.communityIndex.encounterCount}건 · " +
                             "부록 B 보완 공략 ${state.community.encountersB.size}건 · " +
                             "부록 C 디시 글 ${state.community.postsC.size}건 · " +
-                            "충돌 기록 ${state.communityIndex.conflictCount}건. 검색어를 넣으면 함께 찾습니다.",
+                            "충돌 기록 ${state.communityIndex.conflictCount}건 · " +
+                            "나무위키 확장팩·기본 신규 ${state.community.namuEncounters.size}건. 검색어를 넣으면 함께 찾습니다.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -203,7 +205,7 @@ fun HomeScreen(
                         item(key = "community_header") {
                             Column(modifier = Modifier.padding(top = 8.dp)) {
                                 Text(
-                                    text = "커뮤니티 공략 자료 — 부록 A·B·C (${communityHits.size}건 표시)",
+                                    text = "커뮤니티 공략 자료 — 부록 A·B·C·나무위키 확장팩 (${communityHits.size}건 표시)",
                                     style = MaterialTheme.typography.titleSmall
                                 )
                                 Text(
@@ -221,9 +223,11 @@ fun HomeScreen(
                                     val enc = hit.encounter
                                     val doc = hit.guide
                                     val conflict = hit.conflict
+                                    val namu = hit.namu
                                     when {
                                         enc != null -> onOpenEncounter(enc.id)
                                         doc != null -> onOpenGuide(doc.id)
+                                        namu != null -> onOpenNamuEncounter(namu.id)
                                         conflict != null -> conflict.values.firstOrNull()?.ref?.let { onOpenGuide(it) }
                                     }
                                 }
@@ -333,9 +337,11 @@ fun CommunityHitCard(
             }
             val enc = hit.encounter
             val doc = hit.guide
+            val namu = hit.namu
             val sourceText = when {
                 enc != null -> enc.source.url
                 doc != null -> doc.url ?: doc.sources.firstOrNull() ?: "부록 ${doc.appendix}"
+                namu != null -> namu.source.url
                 else -> "integrated_conflicts.json"
             }
             Text(

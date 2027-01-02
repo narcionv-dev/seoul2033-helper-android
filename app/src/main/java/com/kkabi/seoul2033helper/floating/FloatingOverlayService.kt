@@ -51,6 +51,7 @@ import com.kkabi.seoul2033helper.data.ConflictEntry
 import com.kkabi.seoul2033helper.data.EventFile
 import com.kkabi.seoul2033helper.data.EventRepository
 import com.kkabi.seoul2033helper.data.GuideDoc
+import com.kkabi.seoul2033helper.data.NamuEncounter
 import com.kkabi.seoul2033helper.data.Requirement
 import com.kkabi.seoul2033helper.data.SeoreEncounter
 import com.kkabi.seoul2033helper.records.EstimateCalculator
@@ -1129,9 +1130,11 @@ class FloatingOverlayService : Service() {
         val enc = hit.encounter
         val doc = hit.guide
         val conflict = hit.conflict
+        val namu = hit.namu
         when {
             enc != null -> renderEncounterSummary(container, enc)
             doc != null -> renderGuideSummary(container, doc)
+            namu != null -> renderNamuSummary(container, namu)
             conflict != null -> renderConflictSummary(container, conflict)
         }
         val backRow = textView("← 검색 결과로 돌아가기", 13f, 0xFF1B2A4A.toInt(), bold = true).apply {
@@ -1204,6 +1207,26 @@ class FloatingOverlayService : Service() {
         }
         addTextLine(container, "원문 그대로", 12f, 0xFF374151.toInt(), bold = true)
         addTextLine(container, if (g.rawMarkdown.isBlank()) "(본문 없음)" else g.rawMarkdown, 11f, 0xFF374151.toInt())
+    }
+
+    private fun renderNamuSummary(container: LinearLayout, e: NamuEncounter) {
+        addTextLine(container, e.title, 15f, 0xFF1B2A4A.toInt(), bold = true)
+        val badge = if (e.sourceDocument == "basic") {
+            "[나무위키 · 기본 인카운터 · 최근 추가 절(7. 쥐 떼)]"
+        } else {
+            "[나무위키 확장팩 · ${e.packLabel}]"
+        }
+        addTextLine(container, badge, 12f, 0xFF374151.toInt())
+        if (e.titleRaw.isNotBlank() && e.titleRaw != e.title) {
+            addTextLine(container, "소제목 원문: ${e.titleRaw}", 11f, 0xFF6B7280.toInt())
+        }
+        addTextLine(container, "출처: ${e.source.url} (확인일 ${e.source.checkedAt}) · 문서 최근 수정 ${e.source.docLastModified}", 11f, 0xFF374151.toInt())
+        addTextLine(container, e.source.nature, 11f, 0xFF6B7280.toInt())
+        addTextLine(container, "인게임 미대조 위키 요약(${e.source.sourceType}) — 원문 확률 표기: ${e.chance.raw}", 12f, 0xFF374151.toInt(), bold = true)
+        addTextLine(container, "게임 표시값·가이드 확정값·실측은 모두 미확인(null)으로 둠", 11f, 0xFF6B7280.toInt())
+        addTextLine(container, "요약: ${e.summary}", 12f, 0xFF374151.toInt())
+        addTextLine(container, "원문 블록", 12f, 0xFF374151.toInt(), bold = true)
+        addTextLine(container, if (e.rawBody.isBlank()) "(원문 블록 없음)" else e.rawBody, 11f, 0xFF374151.toInt())
     }
 
     private fun renderConflictSummary(container: LinearLayout, c: ConflictEntry) {

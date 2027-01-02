@@ -36,6 +36,7 @@ sealed interface AppScreen {
     data object Settings : AppScreen
     data object CommunityList : AppScreen
     data class EncounterDetail(val encounterId: String) : AppScreen
+    data class NamuEncounterDetail(val encounterId: String) : AppScreen
     data class GuideDetail(val guideId: String) : AppScreen
 }
 
@@ -173,6 +174,7 @@ fun HelperApp(state: HelperState) {
                 onOpenSettings = { navigate(AppScreen.Settings) },
                 onOpenCommunity = { navigate(AppScreen.CommunityList) },
                 onOpenEncounter = { encounterId -> navigate(AppScreen.EncounterDetail(encounterId)) },
+                onOpenNamuEncounter = { encounterId -> navigate(AppScreen.NamuEncounterDetail(encounterId)) },
                 onOpenGuide = { guideId -> navigate(AppScreen.GuideDetail(guideId)) }
             )
             is AppScreen.Detail -> DetailScreen(
@@ -194,10 +196,16 @@ fun HelperApp(state: HelperState) {
             AppScreen.CommunityList -> CommunityListScreen(
                 state = state,
                 onOpenEncounter = { encounterId -> navigate(AppScreen.EncounterDetail(encounterId)) },
+                onOpenNamuEncounter = { encounterId -> navigate(AppScreen.NamuEncounterDetail(encounterId)) },
                 onOpenGuide = { guideId -> navigate(AppScreen.GuideDetail(guideId)) },
                 onBack = { goBack() }
             )
             is AppScreen.EncounterDetail -> EncounterDetailScreen(
+                state = state,
+                encounterId = current.encounterId,
+                onBack = { goBack() }
+            )
+            is AppScreen.NamuEncounterDetail -> NamuEncounterDetailScreen(
                 state = state,
                 encounterId = current.encounterId,
                 onBack = { goBack() }

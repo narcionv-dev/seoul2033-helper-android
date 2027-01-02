@@ -26,6 +26,7 @@ object CommunityLoader {
         var guidesB: GuideBFile? = null
         var guidesC: GuideCFile? = null
         var conflicts: ConflictFile? = null
+        var namuExt: NamuExtFile? = null
         val issues = mutableListOf<String>()
 
         for ((name, text) in files) {
@@ -50,12 +51,21 @@ object CommunityLoader {
                     "guides_appendix_b" -> guidesB = json.decodeFromString(GuideBFile.serializer(), text)
                     "guides_appendix_c" -> guidesC = json.decodeFromString(GuideCFile.serializer(), text)
                     "integrated_conflicts" -> conflicts = json.decodeFromString(ConflictFile.serializer(), text)
+                    "namu_encounters_ext" -> {
+                        val parsed = json.decodeFromString(NamuExtFile.serializer(), text)
+                        val dupIds = parsed.encounters.groupBy { it.id }.filter { it.value.size > 1 }.keys
+                        if (dupIds.isNotEmpty()) {
+                            issues.add("$name: 중복 id ${dupIds.joinToString(", ")}")
+                        }
+                        val unique = parsed.encounters.distinctBy { it.id }
+                        namuExt = parsed.copy(encounters = unique)
+                    }
                     else -> issues.add("$name: 알 수 없는 dataset '$dataset'")
                 }
             } catch (e: Exception) {
                 issues.add("$name: 모델 변환 실패 (${e.message ?: e.javaClass.simpleName})")
             }
         }
-        return CommunityData(seore = seore, guidesB = guidesB, guidesC = guidesC, conflicts = conflicts, issues = issues)
+        return CommunityData(seore = seore, guidesB = guidesB, guidesC = guidesC, conflicts = conflicts, namuExt = namuExt, issues = issues)
     }
 }

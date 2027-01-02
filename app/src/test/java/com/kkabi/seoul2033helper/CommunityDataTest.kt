@@ -21,13 +21,120 @@ class CommunityDataTest {
     @Test
     fun communityFilesLoadCleanlyWithoutIssues() {
         val files = TestData.communityFiles()
-        assertEquals(4, files.size)
+        assertEquals(5, files.size)
         assertTrue("로더 문제가 없어야 합니다: ${data.issues}", data.issues.isEmpty())
         assertTrue(data.loaded)
         assertNotNull(data.seore)
         assertNotNull(data.guidesB)
         assertNotNull(data.guidesC)
         assertNotNull(data.conflicts)
+        assertNotNull(data.namuExt)
+    }
+
+    @Test
+    fun namuExtHasNewUniqueEncountersWithFactsPreserved() {
+        val ext = data.namuExt!!
+        assertEquals("namu_encounters_ext", ext.dataset)
+        assertEquals("namu_wiki_summary", ext.sourceType)
+        assertTrue(ext.sourceTypeNote.contains("인게임 화면 대조 미실시"))
+        assertEquals(1430, ext.encounters.size)
+        assertEquals(1430, ext.encounters.map { it.id }.toSet().size)
+        assertEquals(51, ext.packs.size)
+        assertEquals(50, ext.packs.count { it.document == "expansion" })
+        assertEquals(1, ext.packs.count { it.document == "basic" })
+        assertEquals(1430, ext.packs.sumOf { it.encounterCount })
+        assertEquals(1423, ext.encounters.count { it.sourceDocument == "expansion" })
+        assertEquals(7, ext.encounters.count { it.pack == "basic" })
+
+        val stats = ext.dedupe!!
+        assertEquals(1599, stats.totalParsed)
+        assertEquals(1592, stats.expansionParsed)
+        assertEquals(7, stats.basicParsed)
+        assertEquals(92, stats.withinFileDuplicatesRemoved)
+        assertEquals(77, stats.existingOverlapRemoved)
+        assertEquals(5, stats.existingOverlapNamu)
+        assertEquals(72, stats.existingOverlapSeore)
+        assertEquals(1507, stats.uniqueAfterWithinFileDedupe)
+        assertEquals(1430, stats.includedNewUnique)
+        assertEquals(100, stats.numericChanceIncluded)
+        assertEquals(1330, stats.unconfirmedChanceIncluded)
+
+        val idRegex = Regex("^[a-z0-9][a-z0-9_-]{1,63}$")
+        val packKeys = ext.packs.map { it.key }.toSet()
+        val modifiedRegex = Regex("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}")
+        for (e in ext.encounters) {
+            assertTrue("id 형식: ${e.id}", idRegex.matches(e.id))
+            assertTrue("pack 키: ${e.id} -> ${e.pack}", e.pack in packKeys)
+            assertTrue("소제목 단계: ${e.id}", e.headingLevel in 4..6)
+            assertTrue("제목 없음: ${e.id}", e.title.isNotBlank() && e.titleRaw.isNotBlank())
+            assertTrue("요약 없음: ${e.id}", e.summary.isNotBlank())
+            assertTrue("원문 블록 없음: ${e.id}", e.rawBody.isNotBlank())
+            assertTrue("원문 블록과 요약 불일치: ${e.id}", e.rawBody.contains("- 내용: ${e.summary}"))
+            assertTrue("원문 블록과 확률 불일치: ${e.id}", e.rawBody.contains("- 확률: ${e.chance.raw}"))
+            assertTrue("키워드 없음: ${e.id}", e.keywords.isNotEmpty())
+            assertTrue("출처 호스트: ${e.id} -> ${e.source.url}", e.source.url.startsWith("https://namu.wiki/w/"))
+            assertEquals("2027-01-02", e.source.checkedAt)
+            assertTrue("문서 최근 수정일: ${e.id}", modifiedRegex.matches(e.source.docLastModified))
+            assertEquals("namu_wiki_summary", e.source.sourceType)
+            assertTrue("인게임 미대조 표기: ${e.id}", e.source.nature.contains("대조 미실시"))
+            assertNull("displayed: ${e.id}", e.chance.displayed)
+            assertNull("guide: ${e.id}", e.chance.guide)
+            assertNull("measured: ${e.id}", e.chance.measured)
+            if (e.chance.status == "원문표기") {
+                assertTrue("확률 숫자 없음: ${e.id}", e.chance.percents.isNotEmpty())
+                assertTrue("확률 % 없음: ${e.id}", e.chance.raw.contains("%"))
+            } else {
+                assertEquals("미확인", e.chance.status)
+                assertEquals("미확인", e.chance.raw)
+                assertTrue(e.chance.percents.isEmpty())
+            }
+        }
+        // 대표 표본 — 번호·확장팩명·문서 수정일·확률 원문
+        val first = ext.encounters.first { it.id == "namu_ext_exp_0001" }
+        assertEquals("내 고양이와 놀아주기", first.title)
+        assertEquals("2.1. 내 고양이와 놀아주기", first.titleRaw)
+        assertEquals("고양이를 부탁해", first.packLabel)
+        assertEquals("2026-12-20 17:50:22", first.source.docLastModified)
+        assertEquals("미확인", first.chance.raw)
+        val gym = ext.encounters.first { it.id == "namu_ext_exp_0091" }
+        assertEquals("체육관", gym.title)
+        assertEquals("100%, 50%", gym.chance.raw)
+        assertEquals(listOf(100.0, 50.0), gym.chance.percents)
+        // 기본 인카운터 「7. 쥐 떼」 최근 추가 절 7건
+        val basic = ext.encounters.filter { it.pack == "basic" }
+        assertEquals(
+            listOf("식량을 갉아먹은 쥐", "쥐 무리", "청소부", "쥐덫 설치", "피리 부는 사나이", "쥐 유인", "번식을 억제할 방법"),
+            basic.map { it.title }
+        )
+        assertEquals("2027-01-01 12:51:38", basic.first().source.docLastModified)
+        assertTrue(basic.all { it.source.url.contains("%EA%B8%B0%EB%B3%B8") })
+        // 제목만 있는 목록(제외)의 항목은 들어오지 않았다.
+        assertTrue(ext.encounters.none { it.title == "고통스러운 신음소리" })
+        // 기존 자료(seore 336건·namu 46건)와 제목 정규화 겹침이 없다 — id 집합도 서로 다름
+        assertEquals(1430, ext.encounters.count { e -> data.encounters.none { it.id == e.id } })
+    }
+
+    @Test
+    fun namuExtIsSearchableAndBrowsableByPack() {
+        assertEquals(1430, index.namuEncounterCount)
+        assertEquals(1430, index.namuEncountersForPack(null).size)
+        assertEquals(24, index.namuEncountersForPack("exp_01").size)
+        assertEquals(7, index.namuEncountersForPack("basic").size)
+        assertNotNull(index.namuEncounter("namu_ext_exp_0001"))
+        assertNull(index.namuEncounter("no_such_namu"))
+
+        val titleHit = index.search("내 고양이와 놀아주기")
+        assertTrue(titleHit.any { it.namu?.id == "namu_ext_exp_0001" })
+        assertTrue(titleHit.first { it.namu?.id == "namu_ext_exp_0001" }.exact)
+        assertTrue(titleHit.first { it.namu?.id == "namu_ext_exp_0001" }.badge.contains("나무위키 확장팩"))
+
+        val bodyHit = index.search("황홀한 표정")
+        assertTrue(bodyHit.any { it.namu?.id == "namu_ext_basic_005" })
+        assertTrue(bodyHit.first { it.namu?.id == "namu_ext_basic_005" }.badge.contains("기본 인카운터"))
+
+        val packHit = index.search("구로혈액공단 체육관")
+        assertTrue(packHit.any { it.namu?.title == "체육관" })
+        assertTrue(index.search("나무위키신규없는검색어zzz").isEmpty())
     }
 
     @Test
