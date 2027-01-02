@@ -17,17 +17,18 @@ import java.io.File
 import java.net.URI
 
 /**
- * ZIP 원본 픽스처 17개를 expected.json 과 대조한다.
+ * ZIP 원본 픽스처 18개를 expected.json 과 대조한다.
  * (Python `Draft202012Validator + FormatChecker` 스크립트 scripts/validate_fixtures.py 와 같은 기준)
+ * 18번째 `valid_chance_curve.json` 은 2027-01-02 추가한 선택 필드 `chance.curve` 검증용이다.
  */
 class FixtureValidationTest {
 
     private val json = Json { ignoreUnknownKeys = false }
 
     @Test
-    fun fixtureCountIs17AndExpectedHasOnlyTwoKeys() {
+    fun fixtureCountIs18AndExpectedHasOnlyTwoKeys() {
         val names = TestData.fixtureNames()
-        assertEquals(17, names.size)
+        assertEquals(18, names.size)
         val expected = json.parseToJsonElement(File(TestData.fixturesDir, "expected.json").readText()).jsonObject
         assertEquals(names.toSet(), expected.keys)
         for ((name, value) in expected) {
@@ -37,7 +38,7 @@ class FixtureValidationTest {
     }
 
     @Test
-    fun all17FixturesMatchExpected() {
+    fun all18FixturesMatchExpected() {
         val expected = json.parseToJsonElement(File(TestData.fixturesDir, "expected.json").readText()).jsonObject
         var schemaValidCount = 0
         var loaderValidCount = 0
@@ -54,9 +55,9 @@ class FixtureValidationTest {
             if (outcome.loaderValid) loaderValidCount++
             if (outcome.loadable) loadableCount++
         }
-        assertEquals(5, schemaValidCount)   // valid 4 + invalid_duplicate_label(schema 통과)
-        assertEquals(4, loaderValidCount)   // valid 4
-        assertEquals(4, loadableCount)      // loadable 4
+        assertEquals(6, schemaValidCount)   // valid 5 + invalid_duplicate_label(schema 통과)
+        assertEquals(5, loaderValidCount)   // valid 5
+        assertEquals(5, loadableCount)      // loadable 5
     }
 
     @Test

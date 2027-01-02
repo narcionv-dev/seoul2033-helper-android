@@ -13,7 +13,7 @@
 
 - `schema/event.schema.json` — JSON Schema Draft 2020-12 (`schemaVersion` 값은 `1`)
 - `schema/README.md`, `schema/make_fixtures.py`
-- `schema/fixtures/` — 픽스처 17개 + `fixtures/expected.json`(`schemaValid`, `loaderValid` 두 키만 유지)
+- `schema/fixtures/` — 픽스처 18개 + `fixtures/expected.json`(`schemaValid`, `loaderValid` 두 키만 유지)
 - `loadable` 은 앱 내부에서 `schemaValid && loaderValid` 로 파생한다.
 
 ## 기술스택 · 구조
@@ -25,7 +25,7 @@
 ```
 schema/                         확정 스키마 v2 원본 (ZIP 그대로, 수정 금지)
 scripts/
-  validate_fixtures.py          Draft202012Validator + FormatChecker 로 17개 픽스처 vs expected.json
+  validate_fixtures.py          Draft202012Validator + FormatChecker 로 18개 픽스처 vs expected.json
   validate_community_data.py    assets/community 통합 공략 데이터 정적 검증(건수·확률 null·출처·충돌)
   parse_integrated_guide.py     통합 공략 마크다운(첨부) → assets/community/*.json 재생성 스크립트
   import_seore_events.py        부록 A(seore.org) 인카운터 → assets/events/seore_ev_*.json 이식 스크립트(batch 1·2·3)
@@ -111,7 +111,7 @@ app/src/test/java/...           JUnit 단위 테스트 (픽스처 대조·검색
 ## 로컬/CI 검증 명령
 
 ```bash
-# 1) 스키마 픽스처 17개 대조 (Python jsonschema 4.10.3)
+# 1) 스키마 픽스처 18개 대조 (Python jsonschema 4.10.3)
 python3 -m pip install 'jsonschema==4.10.3'
 python3 scripts/validate_fixtures.py
 
@@ -192,6 +192,16 @@ python3 scripts/validate_community_data.py
 - **선택지 결과(획득) 표기 정리** — 원문에서 조건이 아니라 결과로 적힌 `감기 획득`(`seore_ev_special_009`), `두통`·`술 셈`·`돈`(`seore_ev_expansion_087`)은 `requires` 대신 `outcome.success.gain` 으로 옮겼다.
 - `chance` 는 전부 `미확인` 이고, 원문에 숫자 `%` 가 있어도 확률 값으로 승격하지 않았다.
 - 자세한 결정표·남은 문제는 `docs/seore-events-batch3-2027-01-02.md` 참고. `AndroidManifest.xml` 무변경.
+
+## 데이터 안내 6 — 선택 필드 `chance.curve`(능력치 보정 확률 곡선, 2027-01-02)
+
+`chance` 객체에 선택 필드 `curve`(`stat`·`a`·`b` 필수, `note` 선택, 추가 필드 금지)를 추가했다. 레벨 `L` 에서 성공 확률(%) = `clamp((L + a) / (L + b), 0..1) × 100`, 분모 `L + b <= 0` 이면 `0.0` 이다. 예: `a=0.9, b=4.5` → L0 20.0% · L1 34.5% · L3 52.0% · L5 62.1% · L10 75.2%.
+
+- **스키마**: `schema/event.schema.json` 의 `$defs.chance.properties.curve` 로 추가했고, `curve` 는 `displayed`·`guide`·`measured.rate` 가 아니라서 기존 `status` 교차 규칙에는 영향을 주지 않는다. `EventSchemaValidator` 는 `curve` 가 있을 때만 객체·필수 키·`stat` 비어 있지 않은 문자열·`a`·`b` 유한한 숫자·`note` 문자열 여부를 검증한다.
+- **모델/파서**: `Models.ChanceCurve`(`probabilityPercent(L)`, `probabilityText`, `formulaText`, `overlaySummary`)·`Chance.curve = null`·`EventParser` 가 선택적으로 읽는다.
+- **UI**: `DetailScreen` 은 `curve` 가 있는 선택지에만 `{stat} Lv.{L} → {XX.X}%` + `−`/`+` 스텝퍼(0..10, 기본 0) + 식 `(L + a) / (L + b) × 100%` + `note` 를 표시한다. `FloatingOverlayService` 요약에는 `{stat} 곡선 (L0 {p0}% ~ L10 {p10}%)` 한 줄을 추가한다. `curve` 가 없는 기존 238건 화면은 그대로다.
+- **데이터**: 기존 사건 238건(선택지 1,647개 중 미확인 1,638개)은 바꾸지 않았다(임의 확률·곡선 값 채우기 없음, APK 디컴파일·게임 원문 추출 없음). 아직 실제 사건 JSON 중 `curve` 가 채워진 항목은 없다.
+- **픽스처/테스트**: `schema/fixtures/valid_chance_curve.json` 추가(전체 18개), `ChanceCurveTest` 단위 테스트 추가. 자세한 내용은 `docs/probability-curve-2027-01-02.md` 참고. `AndroidManifest.xml` 무변경.
 
 ## 후속 이슈 후보
 

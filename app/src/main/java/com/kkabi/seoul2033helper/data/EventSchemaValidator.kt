@@ -13,7 +13,7 @@ import java.time.LocalDate
  * 앱 런타임에는 Draft 2020-12 전용 검증 라이브러리를 넣지 않는다(오프라인·무네트워크·APK 경량 유지).
  * 대신 이 검증기가 스키마의 속성/필수/추가금지/enum/const/pattern/범위/oneOf/allOf 교차 규칙과
  * 날짜 `format: date`(존재하지 않는 날짜 2026-02-31 거부)를 동일하게 적용하고,
- * `scripts/validate_fixtures.py` 가 같은 17개 픽스처를 Python `Draft202012Validator + FormatChecker`로
+ * `scripts/validate_fixtures.py` 가 같은 18개 픽스처를 Python `Draft202012Validator + FormatChecker`로
  * 반복 실행해 대조한다.
  *
  * 이 검증기가 판정하는 `schemaValid` 와 별개로, 스키마로 표현할 수 없는 로더 규칙
@@ -32,8 +32,11 @@ object EventSchemaValidator {
 
     /** requires[].type 허용값 — schema/event.schema.json 의 enum 과 같은 순서를 유지한다. */
     private val REQUIREMENT_TYPES = listOf("ability", "gadget", "state", "title")
-    private val CHANCE_KEYS = setOf("displayed", "guide", "measured", "status", "note")
+    private val CHANCE_KEYS = setOf("displayed", "guide", "measured", "status", "note", "curve")
+    private val CHANCE_REQUIRED_KEYS = setOf("displayed", "guide", "measured", "status", "note")
     private val MEASURED_KEYS = setOf("rate", "samples")
+    private val CURVE_KEYS = setOf("stat", "a", "b", "note")
+    private val CURVE_REQUIRED_KEYS = setOf("stat", "a", "b")
     private val OUTCOME_KEYS = setOf("success", "failure", "one_time", "next")
     private val OUTCOME_REQUIRED_KEYS = setOf("success", "failure", "one_time")
     private val NEXT_KEYS = setOf("success", "failure")
@@ -199,7 +202,7 @@ object EventSchemaValidator {
             errors.add("$path: 객체여야 합니다")
             return
         }
-        checkObjectKeys(obj, CHANCE_KEYS, CHANCE_KEYS, path, errors)
+        checkObjectKeys(obj, CHANCE_REQUIRED_KEYS, CHANCE_KEYS, path, errors)
         obj["displayed"]?.let { validatePercent(it, "$path.displayed", errors) }
         obj["guide"]?.let { validatePercent(it, "$path.guide", errors) }
 
@@ -236,6 +239,8 @@ object EventSchemaValidator {
         obj["note"]?.let { item ->
             if (!isJsonNull(item) && asString(item) == null) errors.add("$path.note: 문자열 또는 null 이어야 합니다")
         }
+        // 선택 필드 chance.curve — 있을 때만 방어 검증한다(기존 데이터에는 없다).
+        obj["curve"]?.let { validateChanceCurve(it, "$path.curve", errors) }
 
         val displayed = if (isJsonNull(obj["displayed"])) null else asNumber(obj["displayed"])
         val guide = if (isJsonNull(obj["guide"])) null else asNumber(obj["guide"])
@@ -256,6 +261,31 @@ object EventSchemaValidator {
         }
         if (statusVal == "미확인" && anyNumber) {
             errors.add("$path: status 가 미확인이면 displayed·guide·measured.rate 는 모두 null 이어야 합니다")
+        }
+    }
+
+    /** `chance.curve` 선택 필드 — 객체, 필수 stat·a·b, 추가 필드 금지, a·b 는 유한한 숫자. */
+    private fun validateChanceCurve(el: JsonElement, path: String, errors: MutableList<String>) {
+        val obj = el as? JsonObject
+        if (obj == null) {
+            errors.add("$path: 객체여야 합니다")
+            return
+        }
+        checkObjectKeys(obj, CURVE_REQUIRED_KEYS, CURVE_KEYS, path, errors)
+        obj["stat"]?.let { item ->
+            val s = asString(item)
+            if (s == null || s.isEmpty()) errors.add("$path.stat: 1자 이상의 문자열이어야 합니다")
+        }
+        for (key in listOf("a", "b")) {
+            obj[key]?.let { item ->
+                val n = asNumber(item)
+                if (n == null || !n.isFinite()) {
+                    errors.add("$path.$key: 유한한 숫자여야 합니다")
+                }
+            }
+        }
+        obj["note"]?.let { item ->
+            if (asString(item) == null) errors.add("$path.note: 문자열이어야 합니다")
         }
     }
 
@@ -454,6 +484,14 @@ object EventParser {
         val requires = (obj["requires"] as JsonArray).map { parseRequirement(it) }
         val chanceObj = obj["chance"] as JsonObject
         val measuredObj = chanceObj["measured"] as JsonObject
+        val curve = (chanceObj["curve"] as? JsonObject)?.let { curveObj ->
+            ChanceCurve(
+                stat = curveObj.str("stat"),
+                a = (curveObj["a"] as JsonPrimitive).content.toDouble(),
+                b = (curveObj["b"] as JsonPrimitive).content.toDouble(),
+                note = curveObj.optString("note")
+            )
+        }
         val chance = Chance(
             displayed = chanceObj.optDouble("displayed"),
             guide = chanceObj.optDouble("guide"),
@@ -462,7 +500,8 @@ object EventParser {
                 samples = (measuredObj["samples"] as JsonPrimitive).content.toDouble().toInt()
             ),
             status = chanceObj.str("status"),
-            note = chanceObj.optString("note")
+            note = chanceObj.optString("note"),
+            curve = curve
         )
         val outcomeObj = obj["outcome"] as JsonObject
         val successObj = outcomeObj["success"] as JsonObject

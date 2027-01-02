@@ -57,6 +57,9 @@ fx["valid_unknown_chance.json"] = (ch([choice(label="샘플 선택지 C", select
             chance={"displayed": None, "guide": None, "measured": {"rate": None, "samples": 0}, "status": "미확인", "note": None})]), True)
 fx["valid_guide_only.json"] = (ch([choice(label="샘플 선택지 D",
             chance={"displayed": None, "guide": 65, "measured": {"rate": None, "samples": 0}, "status": "확인", "note": None})]), True)
+# 2027-01-02: 선택적 chance.curve(능력치 보정 확률 곡선) 검증용 픽스처. 수치는 가짜 검증 예시.
+fx["valid_chance_curve.json"] = (ch([choice(label="샘플 선택지 E",
+            chance={**base["choices"][0]["chance"], "curve": {"stat": "교섭", "a": 0.9, "b": 4.5, "note": "가짜 테스트 수치(검증 예시)"}})]), True)
 
 # --- invalid ---
 fx["invalid_empty_choices.json"] = (ch([]), False)

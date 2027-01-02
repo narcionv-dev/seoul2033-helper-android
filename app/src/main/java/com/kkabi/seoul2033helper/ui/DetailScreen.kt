@@ -180,6 +180,8 @@ private fun ChoiceCard(
 ) {
     val estimate = EstimateCalculator.estimate(event, choice, records, k)
     val choiceRecords = records.filter { it.eventId == event.id && it.choiceLabel == choice.label }
+    // 확률 곡선 레벨 스텝퍼 상태(0..10, 기본 0). 곡선이 없는 선택지는 렌더링하지 않는다.
+    var curveLevel by remember(event.id, choice.label) { mutableStateOf(CURVE_MIN_LEVEL) }
 
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -258,6 +260,46 @@ private fun ChoiceCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
+            // 4-1. 능력치 보정 확률 곡선(선택 필드) — 있을 때만 표시한다.
+            val curve = choice.chance.curve
+            if (curve != null) {
+                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                Text("능력치 보정 확률 곡선", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    text = "${curve.stat} Lv.$curveLevel → ${curve.probabilityText(curveLevel)}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(
+                        onClick = { if (curveLevel > CURVE_MIN_LEVEL) curveLevel-- },
+                        enabled = curveLevel > CURVE_MIN_LEVEL
+                    ) { Text("−") }
+                    Text(
+                        text = "  Lv.$curveLevel  ",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    OutlinedButton(
+                        onClick = { if (curveLevel < CURVE_MAX_LEVEL) curveLevel++ },
+                        enabled = curveLevel < CURVE_MAX_LEVEL
+                    ) { Text("+") }
+                    TextButton(onClick = { curveLevel = CURVE_MIN_LEVEL }) { Text("Lv.0") }
+                }
+                Text(
+                    text = "식: ${curve.formulaText} × 100% · Lv.$CURVE_MIN_LEVEL~$CURVE_MAX_LEVEL 범위, 0~100% 로 제한",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (!curve.note.isNullOrBlank()) {
+                    Text(
+                        text = "곡선 메모: ${curve.note}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
@@ -352,6 +394,9 @@ private fun ChoiceCard(
         }
     }
 }
+
+private const val CURVE_MIN_LEVEL = 0
+private const val CURVE_MAX_LEVEL = 10
 
 private fun requirementText(requires: List<Requirement>): String {
     if (requires.isEmpty()) return "없음"

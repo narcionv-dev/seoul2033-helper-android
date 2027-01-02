@@ -1070,6 +1070,9 @@ class FloatingOverlayService : Service() {
             addTextLine(block, " · 게임 표시값: ${formatPercentOrNone(choice.chance.displayed)}", 12f, 0xFF374151.toInt())
             addTextLine(block, " · 공략 기준: ${formatPercentOrNone(choice.chance.guide)} (확정 진실 아님)", 12f, 0xFF374151.toInt())
             addTextLine(block, " · 기준 실측(스키마): ${measuredText(choice.chance)}", 12f, 0xFF374151.toInt())
+            choice.chance.curve?.let { curve ->
+                addTextLine(block, " · ${curve.overlaySummary}", 12f, 0xFF374151.toInt())
+            }
             val estimate = EstimateCalculator.estimate(event, choice, records, k)
             addTextLine(block, " · 내 직접 기록: ${localRecordText(estimate)}", 12f, 0xFF374151.toInt())
             addTextLine(block, " · ${weightedText(estimate)}", 12f, 0xFF374151.toInt())
