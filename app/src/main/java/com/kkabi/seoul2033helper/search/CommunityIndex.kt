@@ -3,6 +3,7 @@ package com.kkabi.seoul2033helper.search
 import com.kkabi.seoul2033helper.data.CommunityData
 import com.kkabi.seoul2033helper.data.ConflictEntry
 import com.kkabi.seoul2033helper.data.GuideDoc
+import com.kkabi.seoul2033helper.data.NamuEncounter
 import com.kkabi.seoul2033helper.data.SeoreEncounter
 
 /** 통합 공략(부록 A/B/C·충돌 기록) 검색 결과의 일치 영역. */
@@ -39,6 +40,15 @@ class CommunityIndex(private val data: CommunityData = CommunityData.EMPTY) {
         val topicNorm: String,
         val keywordNorms: List<String>,
         val textNorm: String
+    )
+
+    private class IndexedNamu(
+        val e: NamuEncounter,
+        val titleNorm: String,
+        val packNorm: String,
+        val keywordNorms: List<String>,
+        val summaryNorm: String,
+        val bodyNorm: String
     )
 
     private val encounterEntries: List<IndexedEncounter> = data.encounters.map { e ->
@@ -79,17 +89,34 @@ class CommunityIndex(private val data: CommunityData = CommunityData.EMPTY) {
 
     private val encounterById: Map<String, SeoreEncounter> = data.encounters.associateBy { it.id }
     private val guideById: Map<String, GuideDoc> = data.guideDocs.associateBy { it.id }
+    private val namuById: Map<String, NamuEncounter> = data.namuEncounters.associateBy { it.id }
+
+    private val namuEntries: List<IndexedNamu> = data.namuEncounters.map { e ->
+        IndexedNamu(
+            e = e,
+            titleNorm = TextNormalizer.normalize(e.title),
+            packNorm = TextNormalizer.normalize(e.packLabel + " " + e.packLabelRaw + " " + e.titleRaw),
+            keywordNorms = e.keywords.map { TextNormalizer.normalize(it) }.filter { it.isNotEmpty() },
+            summaryNorm = TextNormalizer.normalize(e.summary),
+            bodyNorm = TextNormalizer.normalize(e.rawBody + " " + e.source.docLastModified)
+        )
+    }
 
     val encounterCount: Int get() = encounterEntries.size
     val guideCount: Int get() = guideEntries.size
     val conflictCount: Int get() = conflictEntries.size
+    val namuEncounterCount: Int get() = namuEntries.size
     val loaded: Boolean get() = data.loaded
 
     fun encounter(id: String): SeoreEncounter? = encounterById[id]
     fun guide(id: String): GuideDoc? = guideById[id]
+    fun namuEncounter(id: String): NamuEncounter? = namuById[id]
 
     fun encountersForDoc(doc: String?): List<SeoreEncounter> =
         if (doc == null) data.encounters else data.encounters.filter { it.doc == doc }
+
+    fun namuEncountersForPack(pack: String?): List<NamuEncounter> =
+        if (pack == null) data.namuEncounters else data.namuEncounters.filter { it.pack == pack }
 
     fun guidesForAppendix(appendix: String): List<GuideDoc> =
         data.guideDocs.filter { it.appendix.equals(appendix, ignoreCase = true) }
@@ -183,6 +210,48 @@ class CommunityIndex(private val data: CommunityData = CommunityData.EMPTY) {
             ))
         }
 
+        for (entry in namuEntries) {
+            val fields = linkedSetOf<CommunityField>()
+            var allMatched = true
+            for (token in tokens) {
+                var matched = false
+                if (entry.titleNorm.contains(token)) {
+                    fields.add(CommunityField.TITLE); matched = true
+                }
+                if (entry.keywordNorms.any { it.contains(token) }) {
+                    fields.add(CommunityField.KEYWORD); matched = true
+                }
+                if (entry.packNorm.contains(token)) {
+                    fields.add(CommunityField.SECTION); matched = true
+                }
+                if (entry.summaryNorm.contains(token)) {
+                    fields.add(CommunityField.SUMMARY); matched = true
+                }
+                if (entry.bodyNorm.contains(token)) {
+                    fields.add(CommunityField.BODY); matched = true
+                }
+                if (!matched) {
+                    allMatched = false
+                    break
+                }
+            }
+            if (!allMatched) continue
+            val exact = entry.titleNorm == normalizedQuery || entry.keywordNorms.any { it == normalizedQuery }
+            var score = 0
+            if (exact) score += 100
+            if (CommunityField.TITLE in fields) score += 20
+            if (CommunityField.KEYWORD in fields) score += 8
+            if (CommunityField.SECTION in fields) score += 3
+            if (CommunityField.SUMMARY in fields) score += 2
+            if (CommunityField.BODY in fields) score += 1
+            scored.add(score to CommunityHit(
+                namu = entry.e,
+                matchedFields = fields,
+                exact = exact,
+                snippet = entry.e.summary.take(160)
+            ))
+        }
+
         for (entry in conflictEntries) {
             val fields = linkedSetOf<CommunityField>()
             var allMatched = true
@@ -232,21 +301,23 @@ class CommunityIndex(private val data: CommunityData = CommunityData.EMPTY) {
     }
 }
 
-/** 통합 공략 검색 결과 1건 — 부록 A 인카운터 / 부록 B·C 문서 / 충돌 기록 중 하나. */
+/** 통합 공략 검색 결과 1건 — 부록 A 인카운터 / 부록 B·C 문서 / 충돌 기록 / 나무위키 확장팩 신규 인카운터 중 하나. */
 data class CommunityHit(
     val encounter: SeoreEncounter? = null,
     val guide: GuideDoc? = null,
     val conflict: ConflictEntry? = null,
+    val namu: NamuEncounter? = null,
     val matchedFields: Set<CommunityField> = emptySet(),
     val exact: Boolean = false,
     val snippet: String = ""
 ) {
-    val key: String get() = encounter?.id ?: guide?.id ?: conflict?.id ?: ""
-    val title: String get() = encounter?.title ?: guide?.title ?: conflict?.topic ?: ""
+    val key: String get() = encounter?.id ?: guide?.id ?: conflict?.id ?: namu?.id ?: ""
+    val title: String get() = encounter?.title ?: guide?.title ?: conflict?.topic ?: namu?.title ?: ""
     val badge: String
         get() {
             val e = encounter
             val g = guide
+            val n = namu
             return when {
                 e != null -> buildString {
                     append("부록 A · ")
@@ -257,6 +328,11 @@ data class CommunityHit(
                     "부록 C · 디시 글 ${g.postNo ?: "?"}" + if (g.status == "미확인") " · 미확인(이미지 글)" else ""
                 } else {
                     "부록 B · 보완 공략"
+                }
+                n != null -> if (n.sourceDocument == "basic") {
+                    "나무위키 · 기본 인카운터 · 최근 추가 절(7. 쥐 떼)"
+                } else {
+                    "나무위키 확장팩 · ${n.packLabel}"
                 }
                 conflict != null -> "충돌 기록 · 양쪽 값 보존"
                 else -> ""

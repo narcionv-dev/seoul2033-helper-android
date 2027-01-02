@@ -156,6 +156,104 @@ data class GuideCFile(
     val uncertainty: List<String> = emptyList()
 )
 
+/**
+ * 나무위키 「서울 2033 랜덤 인카운터」 확장팩(50개 문서·51종) + 기본 인카운터 「7. 쥐 떼」 최근 추가 절
+ * 본문 요약이 있는 신규 고유 항목(2027-01-02 수집). `namu_encounters_ext.json` 전용 모델.
+ * 위키 원문 요약이라 인게임 미대조 — 확률 숫자는 원문 표기(`chance.raw`)만 보존한다.
+ */
+@Serializable
+data class NamuChance(
+    val displayed: Double? = null,
+    val guide: Double? = null,
+    val measured: Double? = null,
+    val status: String = "미확인",
+    val raw: String = "미확인",
+    val percents: List<Double> = emptyList(),
+    val note: String? = null
+)
+
+@Serializable
+data class NamuSource(
+    val url: String = "",
+    val checkedAt: String = "",
+    val docLastModified: String = "",
+    val sourceType: String = "",
+    val nature: String = ""
+)
+
+@Serializable
+data class NamuEncounter(
+    val id: String,
+    val pack: String,
+    val packLabel: String,
+    val packLabelRaw: String = "",
+    val sourceDocument: String = "expansion",
+    val headingLevel: Int = 5,
+    val title: String,
+    val titleRaw: String = "",
+    val summary: String = "",
+    val rawBody: String = "",
+    val keywords: List<String> = emptyList(),
+    val chance: NamuChance = NamuChance(),
+    val source: NamuSource = NamuSource(),
+    val relatedNamuIds: List<String> = emptyList(),
+    val crossSourceNote: String? = null
+)
+
+@Serializable
+data class NamuPack(
+    val key: String,
+    val label: String,
+    val labelRaw: String = "",
+    val order: Int = 0,
+    val document: String = "expansion",
+    val url: String = "",
+    val lastModified: String = "",
+    val encounterCount: Int = 0
+)
+
+@Serializable
+data class NamuDocument(
+    val key: String,
+    val label: String,
+    val document: String = "",
+    val section: String = "",
+    val url: String = "",
+    val lastModified: String = ""
+)
+
+@Serializable
+data class NamuDedupeStats(
+    val totalParsed: Int = 0,
+    val expansionParsed: Int = 0,
+    val basicParsed: Int = 0,
+    val withinFileDuplicatesRemoved: Int = 0,
+    val existingOverlapRemoved: Int = 0,
+    val existingOverlapNamu: Int = 0,
+    val existingOverlapSeore: Int = 0,
+    val uniqueAfterWithinFileDedupe: Int = 0,
+    val includedNewUnique: Int = 0,
+    val numericChanceIncluded: Int = 0,
+    val unconfirmedChanceIncluded: Int = 0,
+    val normalization: String = ""
+)
+
+@Serializable
+data class NamuExtFile(
+    val schemaVersion: Int = 1,
+    val dataset: String = "namu_encounters_ext",
+    val title: String = "",
+    val collectedAt: String = "",
+    val sourceType: String = "",
+    val sourceTypeNote: String = "",
+    val attribution: CommunityAttribution = CommunityAttribution(),
+    val chancePolicy: String = "",
+    val dedupe: NamuDedupeStats? = null,
+    val documents: List<NamuDocument> = emptyList(),
+    val packs: List<NamuPack> = emptyList(),
+    val encounters: List<NamuEncounter> = emptyList()
+)
+
 @Serializable
 data class ConflictValue(
     val sourceLabel: String = "",
@@ -185,12 +283,13 @@ data class ConflictFile(
     val conflicts: List<ConflictEntry> = emptyList()
 )
 
-/** 세 데이터셋을 합친 읽기 전용 묶음. 로더가 읽지 못한 파일은 issues 에 남긴다. */
+/** 네 데이터셋(부록 A/B/C·충돌 기록·나무위키 확장팩 신규)을 합친 읽기 전용 묶음. 로더가 읽지 못한 파일은 issues 에 남긴다. */
 data class CommunityData(
     val seore: SeoreFile? = null,
     val guidesB: GuideBFile? = null,
     val guidesC: GuideCFile? = null,
     val conflicts: ConflictFile? = null,
+    val namuExt: NamuExtFile? = null,
     val issues: List<String> = emptyList()
 ) {
     val encounters: List<SeoreEncounter> get() = seore?.encounters.orEmpty()
@@ -198,6 +297,8 @@ data class CommunityData(
     val postsC: List<GuideDoc> get() = guidesC?.posts.orEmpty()
     val guideDocs: List<GuideDoc> get() = encountersB + postsC
     val conflictEntries: List<ConflictEntry> get() = conflicts?.conflicts.orEmpty()
+    val namuEncounters: List<NamuEncounter> get() = namuExt?.encounters.orEmpty()
+    val namuPacks: List<NamuPack> get() = namuExt?.packs.orEmpty()
 
     val loaded: Boolean get() = seore != null && guidesB != null && guidesC != null
 

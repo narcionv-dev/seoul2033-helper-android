@@ -47,25 +47,30 @@ private val COMMUNITY_FILTERS = listOf(
     DocFilter("special", "스토리·위기·하드·레벨·기간 51"),
     DocFilter("jamsil", "잠실 칼리파 5"),
     DocFilter("guide_b", "부록 B 보완 공략"),
-    DocFilter("guide_c", "부록 C 디시 글 13")
+    DocFilter("guide_c", "부록 C 디시 글 13"),
+    DocFilter("namu_ext", "나무위키 확장팩·기본(new)")
 )
 
 @Composable
 fun CommunityListScreen(
     state: HelperState,
     onOpenEncounter: (String) -> Unit,
+    onOpenNamuEncounter: (String) -> Unit,
     onOpenGuide: (String) -> Unit,
     onBack: () -> Unit
 ) {
     var filter by remember { mutableStateOf("basic") }
+    var namuPack by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
     val trimmed = query.trim()
+    val namuFilterLabel = "나무위키 신규 ${state.community.namuEncounters.size}"
     val hits: List<CommunityHit> = if (trimmed.isNotEmpty()) {
         state.communityIndex.search(trimmed, limit = 80)
     } else {
         when (filter) {
             "guide_b" -> state.community.encountersB.map { CommunityHit(guide = it) }
             "guide_c" -> state.community.postsC.map { CommunityHit(guide = it) }
+            "namu_ext" -> state.communityIndex.namuEncountersForPack(namuPack).map { CommunityHit(namu = it) }
             else -> state.communityIndex.encountersForDoc(filter).map { CommunityHit(encounter = it) }
         }
     }
@@ -83,7 +88,8 @@ fun CommunityListScreen(
             text = "부록 A 서울 통신망(seore.org) 인카운터 ${state.communityIndex.encounterCount}건 · " +
                 "부록 B 보완 공략 ${state.community.encountersB.size}개 문서 · " +
                 "부록 C 디시 공략 ${state.community.postsC.size}개 글 · " +
-                "충돌 기록 ${state.communityIndex.conflictCount}건",
+                "충돌 기록 ${state.communityIndex.conflictCount}건 · " +
+                "나무위키 확장팩·기본 신규 ${state.communityIndex.namuEncounterCount}건(인게임 미대조 위키 요약)",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -111,12 +117,38 @@ fun CommunityListScreen(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 for (f in COMMUNITY_FILTERS) {
+                    val label = if (f.key == "namu_ext") namuFilterLabel else f.label
                     if (f.key == filter) {
                         TextButton(onClick = { filter = f.key }) {
-                            Text("● ${f.label}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            Text("● $label", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         }
                     } else {
-                        TextButton(onClick = { filter = f.key }) { Text(f.label) }
+                        TextButton(onClick = { filter = f.key }) { Text(label) }
+                    }
+                }
+            }
+            if (filter == "namu_ext" && trimmed.isEmpty()) {
+                val packs = state.community.namuPacks
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    TextButton(onClick = { namuPack = null }) {
+                        Text(
+                            text = if (namuPack == null) "● 전체 ${state.community.namuEncounters.size}" else "전체 ${state.community.namuEncounters.size}",
+                            fontWeight = if (namuPack == null) FontWeight.Bold else FontWeight.Normal,
+                            color = if (namuPack == null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    for (p in packs) {
+                        val selected = namuPack == p.key
+                        TextButton(onClick = { namuPack = p.key }) {
+                            Text(
+                                text = (if (selected) "● " else "") + "${p.label} ${p.encounterCount}",
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
@@ -145,22 +177,24 @@ fun CommunityListScreen(
             if (trimmed.isNotEmpty()) {
                 item(key = "search_header") {
                     Text(
-                        text = "검색 결과 ${hits.size}건 (부록 A·B·C·충돌 기록)",
+                        text = "검색 결과 ${hits.size}건 (부록 A·B·C·충돌 기록·나무위키 확장팩)",
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(top = 6.dp)
                     )
                 }
             }
-            items(hits, key = { "${it.encounter?.id ?: it.guide?.id ?: it.conflict?.id}" }) { hit ->
+            items(hits, key = { "${it.encounter?.id ?: it.guide?.id ?: it.conflict?.id ?: it.namu?.id}" }) { hit ->
                 val enc = hit.encounter
                 val doc = hit.guide
                 val conflict = hit.conflict
+                val namu = hit.namu
                 CommunityHitCard(
                     hit = hit,
                     onClick = {
                         when {
                             enc != null -> onOpenEncounter(enc.id)
                             doc != null -> onOpenGuide(doc.id)
+                            namu != null -> onOpenNamuEncounter(namu.id)
                             conflict != null -> conflict.values.firstOrNull()?.ref?.let { onOpenGuide(it) }
                         }
                     }
@@ -333,6 +367,114 @@ fun EncounterDetailScreen(
         }
         Text(
             text = "※ 자동 추천·자동 조작 없음. 이 자료는 수동 참고용이며 게임 화면 대조는 하지 않았습니다.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+fun NamuEncounterDetailScreen(
+    state: HelperState,
+    encounterId: String,
+    onBack: () -> Unit
+) {
+    val encounter = state.communityIndex.namuEncounter(encounterId)
+    if (encounter == null) {
+        Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+            TextButton(onClick = onBack) { Text("← 목록") }
+            Text("나무위키 인카운터를 찾을 수 없습니다: $encounterId", style = MaterialTheme.typography.bodyLarge)
+        }
+        return
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        TextButton(onClick = onBack) { Text("← 목록") }
+        Text(
+            text = if (encounter.sourceDocument == "basic") {
+                "나무위키 · 기본 인카운터 · 최근 추가 절(7. 쥐 떼)"
+            } else {
+                "나무위키 확장팩 · ${encounter.packLabel}"
+            },
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Text(encounter.title, style = MaterialTheme.typography.headlineSmall)
+        if (encounter.titleRaw.isNotBlank() && encounter.titleRaw != encounter.title) {
+            Text(
+                text = "소제목 원문: ${encounter.titleRaw}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Text(
+            text = "출처: ${encounter.source.url} (확인일 ${encounter.source.checkedAt}) · 문서 최근 수정 ${encounter.source.docLastModified}",
+            style = MaterialTheme.typography.bodySmall
+        )
+        Text(
+            text = encounter.source.nature,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = "자료 구분: ${encounter.source.sourceType} — 인게임 미대조 위키 요약(원문 전문 아님, 200자 안팎 요약)",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("확률 (위키 원문 표기)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text("원문 확률: ${encounter.chance.raw}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                if (encounter.chance.percents.isNotEmpty()) {
+                    Text(
+                        text = "원문 퍼센트 숫자: ${encounter.chance.percents.joinToString(", ") { if (it == it.toLong().toDouble()) it.toLong().toString() else it.toString() }}%",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                Text("① 게임 표시값(displayed): 미확인 (null)", style = MaterialTheme.typography.bodySmall)
+                Text("② 가이드 확정값(guide): 미확인 (null)", style = MaterialTheme.typography.bodySmall)
+                Text("③ 실측(measured): 미확인 (null)", style = MaterialTheme.typography.bodySmall)
+                Text(
+                    text = "확률 상태: ${encounter.chance.status}" + (encounter.chance.note?.let { " · $it" } ?: ""),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(10.dp)) {
+                Text("요약 본문 (원문 '- 내용:' 그대로)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(4.dp))
+                Text(encounter.summary, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(10.dp)) {
+                Text("원문 블록 (정리 문서에 실린 그대로)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(4.dp))
+                Text(encounter.rawBody, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+
+        if (encounter.relatedNamuIds.isNotEmpty()) {
+            Text(
+                text = "관련 기존 나무위키 실데이터: ${encounter.relatedNamuIds.joinToString(", ")}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        Text(
+            text = "※ 자동 추천·자동 조작 없음. 이 자료는 수동 참고용 위키 요약이며 게임 화면 대조는 하지 않았습니다.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
