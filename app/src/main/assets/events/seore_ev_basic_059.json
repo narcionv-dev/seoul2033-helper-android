@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "id": "seore_ev_basic_059",
+  "event": {
+    "title": "타는 쓰레기 / 안 타는 쓰레기 더미",
+    "keywords": [
+      "타는 쓰레기 / 안 타는 쓰레기 더미",
+      "타는",
+      "쓰레기",
+      "더미"
+    ],
+    "source": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+    "version": null,
+    "checked_at": "2027-01-02"
+  },
+  "choices": [
+    {
+      "label": "관찰력이 있을 시 100% 확률로 체력소모 없이 아이템 3개 중 하나를 선택하여 고를 수 있다.",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": "원문 확률 문장: 관찰력이 있을 시 100% 확률로 체력소모 없이 아이템 3개 중 하나를 선택하여 고를 수 있다."
+      },
+      "outcome": {
+        "success": {
+          "text": "",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "label": "그냥 간다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "인카운터 종료.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "종료",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "label": "타는 쓰레기를 살펴본다",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": "원문 확률 문장: 타는 쓰레기를 살펴본다 - 관찰력이 없을 시 50% 확률로 체력을 소모하고 통기타 획득, 관찰력이 있을 경우 통기타, 우산, 의약품 중 선택. 우산이 이미 있다면 통기타, 지도 조각, 의약품 중 선택."
+      },
+      "outcome": {
+        "success": {
+          "text": "관찰력이 없을 시 50% 확률로 체력을 소모하고 통기타 획득, 관찰력이 있을 경우 통기타, 우산, 의약품 중 선택. 우산이 이미 있다면 통기타, 지도 조각, 의약품 중 선택.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "label": "안 타는 쓰레기를 살펴본다.",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "관찰력이 없을 시 50%확률로 체력을 소모하고 방독면 획득, 관찰력이 있을 경우 방독면, 이상한 주사기(의료용 나노머신)패치 후, 쓰레기더미에 이상한 주사기 대신 삽이 자리잡게 되었다. (또는 낮은 확률로 로망 획득 패치로 이상한 주사기를 쓰레기더미에서 찾지 못하게 된 관계로 쓰레기더미에서 획득이 불가능하게 되었다.) 살충제 중 선택.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    }
+  ]
+}

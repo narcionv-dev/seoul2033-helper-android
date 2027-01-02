@@ -28,6 +28,7 @@ object EventSchemaValidator {
     private val EVENT_KEYS = setOf("title", "keywords", "source", "version", "checked_at")
     private val CHOICE_KEYS = setOf("label", "requires", "selectable", "chance", "outcome", "sources", "checked_at")
     private val REQUIRE_KEYS = setOf("type", "name", "level")
+    private val ANY_OF_KEYS = setOf("anyOf", "note")
 
     /** requires[].type 허용값 — schema/event.schema.json 의 enum 과 같은 순서를 유지한다. */
     private val REQUIREMENT_TYPES = listOf("ability", "gadget", "state", "title")
@@ -146,6 +147,34 @@ object EventSchemaValidator {
             errors.add("$path: 객체여야 합니다")
             return
         }
+        if (obj.containsKey("anyOf")) {
+            // OR 조건(2027-01-02 배치 3) — 대안 2개 이상, 안에 anyOf 중첩 금지.
+            checkObjectKeys(obj, setOf("anyOf"), ANY_OF_KEYS, path, errors)
+            val arr = obj["anyOf"] as? JsonArray
+            if (arr == null) {
+                errors.add("$path.anyOf: 배열이어야 합니다")
+            } else {
+                if (arr.size < 2) errors.add("$path.anyOf: 2개 이상이어야 합니다")
+                arr.forEachIndexed { index, item ->
+                    val inner = item as? JsonObject
+                    if (inner == null) {
+                        errors.add("$path.anyOf[$index]: 객체여야 합니다")
+                    } else if (inner.containsKey("anyOf")) {
+                        errors.add("$path.anyOf[$index]: anyOf 안에는 anyOf 를 넣을 수 없습니다")
+                    } else {
+                        validateSingleRequirement(inner, "$path.anyOf[$index]", errors)
+                    }
+                }
+            }
+            obj["note"]?.let { item ->
+                if (!isJsonNull(item) && asString(item) == null) errors.add("$path.note: 문자열 또는 null 이어야 합니다")
+            }
+            return
+        }
+        validateSingleRequirement(obj, path, errors)
+    }
+
+    private fun validateSingleRequirement(obj: JsonObject, path: String, errors: MutableList<String>) {
         checkObjectKeys(obj, setOf("type", "name"), REQUIRE_KEYS, path, errors)
         obj["type"]?.let { item ->
             val s = asString(item)
@@ -422,14 +451,7 @@ object EventParser {
     }
 
     private fun parseChoice(obj: JsonObject): Choice {
-        val requires = (obj["requires"] as JsonArray).map { item ->
-            val r = item as JsonObject
-            Requirement(
-                type = r.str("type"),
-                name = r.str("name"),
-                level = r.optInt("level")
-            )
-        }
+        val requires = (obj["requires"] as JsonArray).map { parseRequirement(it) }
         val chanceObj = obj["chance"] as JsonObject
         val measuredObj = chanceObj["measured"] as JsonObject
         val chance = Chance(
@@ -477,6 +499,26 @@ object EventParser {
             outcome = outcome,
             sources = sources,
             checkedAt = obj.str("checked_at")
+        )
+    }
+
+    /** requires[] 한 항목 — 단일 조건(type·name·level) 또는 OR 조건(anyOf + note, 2027-01-02 배치 3). */
+    private fun parseRequirement(item: JsonElement): Requirement {
+        val r = item as JsonObject
+        val anyOfArr = r["anyOf"] as? JsonArray
+        if (anyOfArr != null) {
+            return Requirement(
+                type = "",
+                name = "",
+                level = null,
+                anyOf = anyOfArr.map { parseRequirement(it) },
+                note = r.optString("note")
+            )
+        }
+        return Requirement(
+            type = r.str("type"),
+            name = r.str("name"),
+            level = r.optInt("level")
         )
     }
 

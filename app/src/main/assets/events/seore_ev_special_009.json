@@ -107,7 +107,9 @@
       "outcome": {
         "success": {
           "text": "",
-          "gain": []
+          "gain": [
+            "감기"
+          ]
         },
         "failure": {
           "text": "",

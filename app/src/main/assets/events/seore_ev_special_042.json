@@ -19,7 +19,12 @@
   "choices": [
     {
       "label": "와! 저 착한 어린이에요!",
-      "requires": [],
+      "requires": [
+        {
+          "type": "state",
+          "name": "좋은 평판"
+        }
+      ],
       "selectable": "unknown",
       "chance": {
         "displayed": null,

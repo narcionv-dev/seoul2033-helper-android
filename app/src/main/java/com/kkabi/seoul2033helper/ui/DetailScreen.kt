@@ -355,10 +355,8 @@ private fun ChoiceCard(
 
 private fun requirementText(requires: List<Requirement>): String {
     if (requires.isEmpty()) return "없음"
-    return requires.joinToString(", ") { req ->
-        val level = req.level?.let { " Lv.$it" } ?: ""
-        "${req.typeLabel} ${req.name}$level"
-    }
+    // 단일 조건과 OR 조건(anyOf) 모두 Requirement.displayText 가 표시 문구를 만든다.
+    return requires.joinToString(", ") { req -> req.displayText }
 }
 
 private fun snapshotText(snapshot: List<RequirementSnapshot>): String {
@@ -369,6 +367,7 @@ private fun snapshotText(snapshot: List<RequirementSnapshot>): String {
             "gadget" -> "가젯"
             "state" -> "상태"
             "title" -> "칭호"
+            "anyOf" -> "택1"
             else -> req.type
         }
         val level = req.level?.let { " Lv.$it" } ?: ""

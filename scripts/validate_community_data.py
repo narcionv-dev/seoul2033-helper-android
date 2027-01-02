@@ -62,7 +62,7 @@ def main() -> int:
     c = json.loads(files["c"].read_text(encoding="utf-8"))
     conflicts = json.loads(files["conflicts"].read_text(encoding="utf-8"))
 
-    # 기존 나무위키 46건 (namu_ 접두) + seore.org 원문 이식분(seore_ev_ 접두, batch 1 = 50건 · batch 2 = 100건)
+    # 기존 나무위키 46건 (namu_ 접두) + seore.org 원문 이식분(seore_ev_ 접두, batch 1 = 50건 · batch 2 = 100건 · batch 3 = 42건)
     namu_ids: set[str] = set()
     namu_titles: set[str] = set()
     for path in sorted(EVENTS.glob("*.json")):
