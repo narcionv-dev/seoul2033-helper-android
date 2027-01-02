@@ -28,10 +28,11 @@ scripts/
   validate_fixtures.py          Draft202012Validator + FormatChecker 로 17개 픽스처 vs expected.json
   validate_community_data.py    assets/community 통합 공략 데이터 정적 검증(건수·확률 null·출처·충돌)
   parse_integrated_guide.py     통합 공략 마크다운(첨부) → assets/community/*.json 재생성 스크립트
+  import_seore_events.py        부록 A(seore.org) 인카운터 → assets/events/seore_ev_*.json 이식 스크립트(batch 1)
   check_manifest.py             Manifest 정적 검증 (금지 권한·구성요소, specialUse property, 리시버 금지)
 app/src/main/
   AndroidManifest.xml           SYSTEM_ALERT_WINDOW·FOREGROUND_SERVICE·FOREGROUND_SERVICE_SPECIAL_USE·POST_NOTIFICATIONS 만
-  assets/events/*.json          사건 1개 = 파일 1개 (나무위키 서울 2033 랜덤 인카운터 실데이터 46건)
+  assets/events/*.json          사건 1개 = 파일 1개 (나무위키 46건 + seore.org 원문 이식 50건 = 96건)
   assets/community/*.json       통합 공략(2027-01-02): 부록 A seore.org 336건 · 부록 B 6문서 · 부록 C 디시 글 13개 · 충돌 3건 (사건 스키마와 분리)
   java/com/kkabi/seoul2033helper/
     data/       Models · EventSchemaValidator(Draft 2020-12 동등 규칙 + 날짜 format) · EventParser · EventLoader · EventRepository
@@ -153,6 +154,23 @@ python3 scripts/validate_community_data.py
 - 기존 46건과 제목이 겹치는 부록 A 9개 항목은 덮어쓰지 않고 `relatedNamuIds` 로 병렬 출처만 표시한다.
 - 앱 홈 검색과 플로팅 버블 미니 검색이 나무위키 46건과 함께 부록 A/B/C·충돌 기록을 찾는다. 상단 `공략 자료` 에서 문서별 목록·상세를 오프라인으로 열람한다.
 - 자세한 파싱 규칙·건수·검증은 `docs/integrated-guide-2027-01-02.md` 참고. 자동조작·OCR·접근성·네트워크 권한 추가 없음(`AndroidManifest.xml` 무변경).
+
+## 데이터 안내 3 — seore.org 원문 이식(batch 1, 50건)
+
+`app/src/main/assets/events/seore_ev_*.json` 50개는 `assets/community/seore_encounters.json`(부록 A, seore.org 원문)의 인카운터를 기존 사건 JSON 형식으로 옮긴 첫 배치다(2027-01-02 확인). 기존 나무위키 46건은 그대로 두고 파일만 추가했으며, 사건 id 는 `seore_ev_<문서>_<번호>` 로 부록 A id(`seore_basic_014` 등)와 겹치지 않게 했다. 스키마(`schema/event.schema.json`)는 변경하지 않았다.
+
+- 선택지 `label`·결과 문장은 원문 불릿 문구를 그대로 옮겼고, `requires` 는 원문 괄호 조건을 스키마의 `ability`/`gadget` 두 타입으로만 분류했다(복합 조건 `돈,교섭`·`관찰력 + 강력한 직감` 은 항목별로 나눴고 `순수한 얼굴 Lv. 2` 는 `level: 2`). 스키마 타입에 넣을 수 없는 상태·칭호 조건(`미쳐버림`)이 걸린 사건은 이 배치에서 보류했다.
+- 같은 사건 안에 같은 라벨이 두 번 나오는 원문 항목(25건)은 이번 배치에서 제외했다(분기명을 붙이는 규칙은 다음 배치에서 적용).
+- 제목이 기존 46건과 겹치는 부록 A 9건은 덮어쓰지 않고 그대로 `relatedNamuIds` 병렬 출처만 둔다.
+- `chance` 는 전부 `status="미확인"`(`displayed`/`guide`/`measured.rate` null, `samples` 0)이다. 원문에 숫자 `%` 가 적힌 문장은 확률 값으로 승격하지 않고 해당 선택지의 `chance.note` 에만 원문 그대로 인용했다(11개 선택지).
+- `outcome.success.text` 는 원문 결과 문장 그대로, `gain`/`loss` 는 원문에 목록으로 정리돼 있지 않아 비워 두었다. `failure.text` 는 원문이 성공/실패를 나눠 적지 않은 경우가 많아 비우고 결과 문장 안에 함께 남겼다.
+- `outcome.next.success` 는 원문에 드러난 경우에만 적었다: `인카운터 종료` → `종료`, `다음 인카운터 진행` → `다음 인카운터로 진행`, `아래/다음 선택지` → `아래 선택지 단계로 이동`, 나머지(173개 선택지)는 `미확인`. `outcome.next.failure` 는 전부 `미확인`.
+- `event.source` 와 각 선택지 `sources` 는 seore.org 원문 문서 URL, `checked_at` 은 `2027-01-02`, `event.version` 은 `null` 이다.
+- `selectable` 은 게임 화면의 초록/빨강 표시를 확인하지 않아 전부 `unknown` 이다.
+- `FixtureValidationTest` 의 출처 호스트 검사는 `namu.wiki` 만 허용하던 것을 실제로 쓰는 출처(`namu.wiki`, `www.namu.wiki`, `seore.org`, `www.seore.org`) 허용 목록으로 넓혔다(출처를 namu 로 바꿔 적는 우회는 하지 않음). `CommunityDataTest`·`scripts/validate_community_data.py` 의 "나무위키 46건" 검사는 `namu_` 접두 46건 유지 + 전체 사건 수로 바꿨다.
+- 변환은 `scripts/import_seore_events.py` 로 재현할 수 있다(`--check` 로 현재 파일과 대조).
+- 자동 선택·자동 터치·화면 캡처·OCR·접근성 사용 없음. `AndroidManifest.xml` 무변경.
+- 실기기(삼성 IME 등)에서의 동작은 이 배치에서도 미검증이다.
 
 ## 후속 이슈 후보
 

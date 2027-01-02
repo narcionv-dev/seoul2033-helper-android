@@ -62,15 +62,16 @@ def main() -> int:
     c = json.loads(files["c"].read_text(encoding="utf-8"))
     conflicts = json.loads(files["conflicts"].read_text(encoding="utf-8"))
 
-    # 기존 나무위키 46건
+    # 기존 나무위키 46건 (namu_ 접두) + seore.org 원문 이식분(seore_ev_ 접두, batch 1 = 50건)
     namu_ids: set[str] = set()
     namu_titles: set[str] = set()
     for path in sorted(EVENTS.glob("*.json")):
         d = json.loads(path.read_text(encoding="utf-8"))
         namu_ids.add(d["id"])
         namu_titles.add(d["event"]["title"])
-    if len(namu_ids) != 46:
-        fail(errors, f"기존 나무위키 사건이 46건이 아닙니다: {len(namu_ids)}")
+    namu_only = {i for i in namu_ids if i.startswith("namu_")}
+    if len(namu_only) != 46:
+        fail(errors, f"기존 나무위키 사건이 46건이 아닙니다: {len(namu_only)}")
 
     # ---- 부록 A
     if a.get("schemaVersion") != 1 or a.get("dataset") != "seore_encounters":
@@ -122,7 +123,7 @@ def main() -> int:
             if choice["raw"] not in e["rawBody"] and choice["raw"].strip() not in e["rawBody"]:
                 fail(errors, f"부록 A choice.raw 가 원문에 없음: {eid} -> {choice['raw'][:40]}")
         for rid in e["relatedNamuIds"]:
-            if rid not in namu_ids:
+            if rid not in namu_only:
                 fail(errors, f"부록 A relatedNamuIds 가 기존 46건에 없음: {eid} -> {rid}")
     if counts != EXPECTED_A_COUNTS:
         fail(errors, f"부록 A 문서별 건수 불일치: {counts} != {EXPECTED_A_COUNTS}")
@@ -362,7 +363,7 @@ def main() -> int:
     print(f"  - 부록 A: {len(encounters)}건 {counts} · choices {sum(len(e['choices']) for e in encounters)}개 · 원문 숫자 확률 메모 {sum(1 for e in encounters if e['chance']['numericMentions'])}건")
     print(f"  - 부록 B: {len(b_docs)}개 문서")
     print(f"  - 부록 C: {len(posts)}개 글(미확인 {sorted(unconfirmed)}), 제외 {sorted(excluded)}")
-    print(f"  - 충돌 기록: {len(conflicts.get('conflicts', []))}건 · 기존 나무위키 {len(namu_ids)}건 유지")
+    print(f"  - 충돌 기록: {len(conflicts.get('conflicts', []))}건 · 기존 나무위키 {len(namu_only)}건 유지 · 전체 사건 {len(namu_ids)}건")
     print(f"  - 나무위키 확장팩·기본 최근 추가 절 신규: {len(ne_enc)}건(확률 숫자 포함 {ne_numeric} · 미확인 {ne_unconfirmed}) · 팩 {len(ne_packs)}개")
     return 0
 
