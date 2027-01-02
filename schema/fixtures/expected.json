@@ -15,6 +15,10 @@
     "schemaValid": true,
     "loaderValid": true
   },
+  "valid_chance_curve.json": {
+    "schemaValid": true,
+    "loaderValid": true
+  },
   "invalid_empty_choices.json": {
     "schemaValid": false,
     "loaderValid": false

@@ -1,7 +1,7 @@
 # 서울 2033 사건 데이터 스키마 (v1)
 
 - `event.schema.json` — JSON Schema Draft 2020-12. 사건 1개 = `events/*.json` 파일 1개.
-- `fixtures/` — 테스트 픽스처 17개 + `expected.json`
+- `fixtures/` — 테스트 픽스처 18개 + `expected.json`
 - `make_fixtures.py` — 픽스처 생성 스크립트
 
 ## 확정 사항
@@ -23,3 +23,8 @@
 
 ## 확인 결과 (2026-12-31)
 - Python `jsonschema` 4.10.3 `Draft202012Validator` + `FormatChecker()`로 17개 픽스처 모두 `expected.json`과 일치.
+
+## 2027-01-02 추가 — 선택 필드 `chance.curve`
+- `chance` 객체에 선택적 `curve`(`stat`·`a`·`b` 필수 + `note` 선택, 추가 필드 금지)를 추가했다. 레벨 L 에서 확률(%) = `clamp((L + a) / (L + b), 0..1) × 100`, 분모 `L + b <= 0` 이면 0.
+- `curve` 는 `displayed`·`guide`·`measured.rate` 가 아니므로 `status` 확인/미확인 교차 규칙에는 영향을 주지 않는다. 기존 238건 사건 JSON 은 그대로 두었다(전부 `curve` 없음 → null).
+- `valid_chance_curve.json` 을 18번째 픽스처로 추가했다(수치는 가짜 검증 예시). Python 18/18·Kotlin `FixtureValidationTest` 18개 대조 일치.

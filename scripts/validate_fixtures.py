@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""서울 2033 스키마 v2(ZIP 원본) 픽스처 17개를 expected.json 과 대조 검증한다.
+"""서울 2033 스키마 v2(ZIP 원본) 픽스처 18개를 expected.json 과 대조 검증한다.
 
 - JSON Schema: Draft 2020-12 (`Draft202012Validator`) + `FormatChecker()` (날짜 format 포함)
 - loaderValid: schemaValid 이고, 사건 안 choices[].label 중복이 없고, 파일 단독 기준 id 규칙(스키마) 통과.
-  (전역 id 중복은 여러 파일을 함께 로드할 때의 로더 규칙이므로 17개 픽스처 단독 대조에서는 제외한다.)
+  (전역 id 중복은 여러 파일을 함께 로드할 때의 로더 규칙이므로 18개 픽스처 단독 대조에서는 제외한다.)
 - loadable = schemaValid && loaderValid 파생 확인.
 """
 from __future__ import annotations
@@ -127,16 +127,16 @@ def main() -> int:
     )
     print(
         "expected 대조: "
-        + ("17/17 일치" if not mismatches else f"{len(names) - len(mismatches)}/{len(names)} 일치, {len(mismatches)}건 불일치")
+        + ("18/18 일치" if not mismatches else f"{len(names) - len(mismatches)}/{len(names)} 일치, {len(mismatches)}건 불일치")
     )
     if mismatches:
         for m in mismatches:
             print(f"[MISMATCH] {m}")
         return 1
-    if len(names) != 17:
-        print(f"[FAIL] 픽스처 수가 17개가 아닙니다: {len(names)}")
+    if len(names) != 18:
+        print(f"[FAIL] 픽스처 수가 18개가 아닙니다: {len(names)}")
         return 1
-    print("PASS: 17개 픽스처 모두 expected.json 과 일치 (loadable = schemaValid && loaderValid)")
+    print("PASS: 18개 픽스처 모두 expected.json 과 일치 (loadable = schemaValid && loaderValid)")
     return 0
 
 

@@ -183,7 +183,19 @@
           "enum": ["확인", "미확인"],
           "description": "displayed·guide·measured.rate 중 하나라도 값이 있으면 확인, 모두 null이면 미확인."
         },
-        "note": { "type": ["string", "null"], "description": "가젯 레벨에 따라 확률이 바뀌는지 등." }
+        "note": { "type": ["string", "null"], "description": "가젯 레벨에 따라 확률이 바뀌는지 등." },
+        "curve": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stat", "a", "b"],
+          "description": "능력치 보정 확률 곡선(선택, 2027-01-02 추가). 레벨 L 에서 성공 확률(%) = clamp((L + a) / (L + b), 0..1) × 100. 없으면 생략한다.",
+          "properties": {
+            "stat": { "type": "string", "minLength": 1, "description": "보정에 쓰는 능력치 이름." },
+            "a": { "type": "number", "description": "분자 상수(유한한 실수)." },
+            "b": { "type": "number", "description": "분모 상수(유한한 실수)." },
+            "note": { "type": "string", "description": "곡선 근거·주의 메모(선택)." }
+          }
+        }
       },
       "allOf": [
         {

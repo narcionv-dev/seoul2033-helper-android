@@ -85,7 +85,7 @@ fun SettingsScreen(
                 )
                 Text(
                     "런타임 검증: JSON Schema Draft 2020-12 동등 규칙 + 날짜 format 검증(2026-02-31 거부). " +
-                        "Python Draft202012Validator + FormatChecker 반복 검증 스크립트가 같은 픽스처 17개로 대조합니다.",
+                        "Python Draft202012Validator + FormatChecker 반복 검증 스크립트가 같은 픽스처 18개로 대조합니다.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
