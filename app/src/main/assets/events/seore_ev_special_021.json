@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "seore_ev_special_021",
+  "event": {
+    "title": "이상한 꿈 (2레벨)",
+    "keywords": [
+      "이상한 꿈 (2레벨)",
+      "이상한",
+      "2레벨"
+    ],
+    "source": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+    "version": null,
+    "checked_at": "2027-01-02"
+  },
+  "choices": [
+    {
+      "label": "7경비단이 쫓아오는 꿈",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "모험을 떠나기 직전 일가족이 군인들에게 살해당하는 꿈이다. 이 때 꿈에서 깨어나지 않는 선택지를 고르면 주인공을 보고 쫓아오는데, 날렵함 Lv.2가 없으면 악몽에서 깨서 우울함을 얻는다. 날렵함 Lv.2가 있을 경우 우울함을 얻고 날렵함 레벨이 하나 올라간다. 예삐와 친분이 있거나 엽우회의 영웅일 때는 우울함을 얻지 않는다.",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "label": "서프라이즈 파티",
+      "requires": [],
+      "selectable": "unknown",
+      "chance": {
+        "displayed": null,
+        "guide": null,
+        "measured": {
+          "rate": null,
+          "samples": 0
+        },
+        "status": "미확인",
+        "note": null
+      },
+      "outcome": {
+        "success": {
+          "text": "가족이 서프라이즈 생일파티를 성공시키는 꿈. 멘탈을 1 채워준다. 그리고 실제로는 참혹하게 죽은 가족들을 생각하자니 플레이어는 뭔가 씁쓸해진다",
+          "gain": []
+        },
+        "failure": {
+          "text": "",
+          "loss": []
+        },
+        "one_time": false,
+        "next": {
+          "success": "미확인",
+          "failure": "미확인"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
+          "checked_at": "2027-01-02",
+          "version": null
+        }
+      ],
+      "checked_at": "2027-01-02"
+    }
+  ]
+}

@@ -257,9 +257,11 @@ class FixtureValidationTest {
             assertFalse(event.event.title.contains("샘플"))
             assertFalse(event.event.source.contains("샘플 데이터"))
             val sourceHost = runCatching { URI(event.event.source).host }.getOrNull()
+            // 출처 호스트: 나무위키(namu.wiki) + seore.org(서울 통신망 인카운터 원문). 새 출처를 쓰려면 여기에 추가한다.
             assertTrue(
-                "출처는 namu.wiki 호스트여야 합니다: ${event.event.source}",
-                sourceHost == "namu.wiki" || sourceHost == "www.namu.wiki"
+                "출처는 namu.wiki 또는 seore.org 호스트여야 합니다: ${event.event.source}",
+                sourceHost == "namu.wiki" || sourceHost == "www.namu.wiki" ||
+                    sourceHost == "seore.org" || sourceHost == "www.seore.org"
             )
             // 확인일은 배치마다 다르므로 날짜 형식만 본다(특정 날짜에 고정하면 다음 배치에서 깨진다).
             assertTrue(EventSchemaValidator.isValidDate(event.event.checkedAt))

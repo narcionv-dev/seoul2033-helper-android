@@ -984,7 +984,7 @@ class FloatingOverlayService : Service() {
         }
         val hits = searchIndex.search(trimmed).take(5)
         val communityHits = communityIndex.search(trimmed, limit = 5)
-        // 사건(나무위키 46건) + 커뮤니티 공략(부록 A/B/C·충돌 기록)을 합쳐 정확 일치를 우선으로 최대 5건 표시
+        // 사건(나무위키 46건 + seore.org 원문 이식분) + 커뮤니티 공략(부록 A/B/C·충돌 기록)을 합쳐 정확 일치를 우선으로 최대 5건 표시
         val rows = mutableListOf<Pair<Boolean, View>>()
         for (hit in hits) {
             val labels = hit.event.choices.joinToString(" / ") { it.label }

@@ -279,11 +279,15 @@ class CommunityDataTest {
     @Test
     fun existingNamu46EventsArePreservedAndParallelSourcesTagged() {
         val report = TestData.assetReport()
-        assertEquals(46, report.loadedCount)
+        // 기존 나무위키 46건은 그대로 남고, 그 외 seore.org 원문 이식분이 더해진다(batch 1 = 50건).
+        val namuEvents = report.loaded.filter { it.id.startsWith("namu_") }
+        assertEquals(46, namuEvents.size)
+        assertTrue(report.loadedCount >= 46)
         assertTrue(report.issues.isEmpty())
-        val namuTitles = report.loaded.associate { it.id to it.event.title }
+        val namuTitles = namuEvents.associate { it.id to it.event.title }
         assertEquals("약사", namuTitles["namu_pharmacist"])
-        assertEquals(46, report.loaded.map { it.id }.toSet().size)
+        val eventIds = report.loaded.map { it.id }.toSet()
+        assertEquals(report.loadedCount, eventIds.size)
         // 기존 46건은 그대로 assets/events 에 남아 있고, 부록 A 항목에 병렬 출처 id 가 붙는다.
         val pharmacy = data.encounters.first { it.title == "약사" }
         assertTrue(pharmacy.relatedNamuIds.contains("namu_pharmacist"))
@@ -293,7 +297,19 @@ class CommunityDataTest {
         val allRelated = data.encounters.flatMap { it.relatedNamuIds }
         assertTrue(allRelated.all { it in namuTitles.keys })
         assertEquals(9, data.encounters.count { it.relatedNamuIds.isNotEmpty() })
-        assertTrue(data.encounters.all { it.id !in namuTitles.keys })
+        assertTrue(data.encounters.all { it.id !in eventIds })
+    }
+
+    @Test
+    fun seoreImportedEventsKeepUnknownChanceAndSeoreSource() {
+        val report = TestData.assetReport()
+        val imported = report.loaded.filter { it.id.startsWith("seore_ev_") }
+        // 부록 A(seore.org) 원문 이식분 — batch 1 은 50건(이후 배치에서 늘어난다). 원문에 숫자 확률이 있어도 확률 값은 미확인으로 둔다.
+        assertTrue("seore 이식분이 50건 이상이어야 합니다: ${imported.size}", imported.size >= 50)
+        assertTrue(imported.all { it.event.source.startsWith("https://seore.org/") })
+        assertTrue(imported.all { e -> e.choices.all { it.chance.status == "미확인" && it.chance.displayed == null && it.chance.guide == null } })
+        assertTrue(imported.all { e -> e.choices.all { it.selectable == "unknown" } })
+        assertTrue(imported.all { e -> e.choices.all { it.sources.isNotEmpty() } })
     }
 
     @Test

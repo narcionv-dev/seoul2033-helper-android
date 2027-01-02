@@ -72,7 +72,7 @@ fun HomeScreen(
             value = state.query,
             onValueChange = { state.query = it },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("사건명·키워드·선택지 검색 (나무위키 46건 + 커뮤니티 ${state.communityIndex.encounterCount}건 + 나무위키 확장팩 ${state.communityIndex.namuEncounterCount}건)") },
+            label = { Text("사건명·키워드·선택지 검색 (사건 ${state.loadReport.loadedCount}건 + 커뮤니티 ${state.communityIndex.encounterCount}건 + 나무위키 확장팩 ${state.communityIndex.namuEncounterCount}건)") },
             singleLine = true,
             trailingIcon = {
                 if (state.query.isNotEmpty()) {
