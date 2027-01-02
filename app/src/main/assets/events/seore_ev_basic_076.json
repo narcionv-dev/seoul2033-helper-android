@@ -97,7 +97,12 @@
     },
     {
       "label": "예삐와 연락한다",
-      "requires": [],
+      "requires": [
+        {
+          "type": "state",
+          "name": "예삐와 구면"
+        }
+      ],
       "selectable": "unknown",
       "chance": {
         "displayed": null,

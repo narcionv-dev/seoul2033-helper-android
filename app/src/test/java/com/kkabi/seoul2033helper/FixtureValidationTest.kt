@@ -114,6 +114,53 @@ class FixtureValidationTest {
     }
 
     @Test
+    fun anyOfRequirementIsAcceptedAndValidated() {
+        val root = json.parseToJsonElement(TestData.fixtureText("valid_full.json")).jsonObject
+        val choices = root["choices"]!! as JsonArray
+        val firstChoice = choices[0].jsonObject
+        // 2027-01-02 배치 3: requires[] 에 OR 조건 anyOf(대안 2개 이상 + note)를 추가했다.
+        val alt1 = JsonObject(mapOf("type" to JsonPrimitive("gadget"), "name" to JsonPrimitive("화염병")))
+        val alt2 = JsonObject(mapOf("type" to JsonPrimitive("gadget"), "name" to JsonPrimitive("화염 방사기")))
+        val anyOf = JsonObject(
+            mapOf(
+                "anyOf" to JsonArray(listOf(alt1, alt2)),
+                "note" to JsonPrimitive("원문: 화염병 or 화염방사기")
+            )
+        )
+        fun withRequires(req: JsonObject): JsonObject =
+            JsonObject(root + ("choices" to JsonArray(listOf(JsonObject(firstChoice + ("requires" to JsonArray(listOf(req))))))))
+
+        assertTrue(
+            "anyOf 조건이 허용돼야 합니다: ${EventSchemaValidator.schemaErrors(withRequires(anyOf))}",
+            EventSchemaValidator.schemaErrors(withRequires(anyOf)).isEmpty()
+        )
+        // 대안이 1개면 거부
+        val single = JsonObject(mapOf("anyOf" to JsonArray(listOf(alt1))))
+        assertTrue(EventSchemaValidator.schemaErrors(withRequires(single)).isNotEmpty())
+        // anyOf 와 type·name 을 같이 쓰면 거부
+        val mixed = JsonObject(
+            mapOf(
+                "anyOf" to JsonArray(listOf(alt1, alt2)),
+                "type" to JsonPrimitive("gadget"),
+                "name" to JsonPrimitive("화염병")
+            )
+        )
+        assertTrue(EventSchemaValidator.schemaErrors(withRequires(mixed)).isNotEmpty())
+        // anyOf 안 대안의 타입이 잘못되면 거부
+        val badAlt = JsonObject(
+            mapOf("anyOf" to JsonArray(listOf(alt1, JsonObject(mapOf("type" to JsonPrimitive("trait"), "name" to JsonPrimitive("x"))))))
+        )
+        assertTrue(EventSchemaValidator.schemaErrors(withRequires(badAlt)).isNotEmpty())
+        // 파서: anyOf 항목을 Requirement.anyOf 로 읽고 displayText 가 '또는' 으로 잇는다
+        val parsed = EventParser.parse(withRequires(anyOf))
+        val req = parsed.choices[0].requires[0]
+        assertTrue(req.isAnyOf)
+        assertEquals(2, req.anyOf.size)
+        assertEquals("가젯 화염병 또는 가젯 화염 방사기", req.displayText)
+        assertEquals("원문: 화염병 or 화염방사기", req.note)
+    }
+
+    @Test
     fun extraFieldAtAnyLevelIsRejected() {
         val root = json.parseToJsonElement(TestData.fixtureText("valid_full.json")).jsonObject
         val withRootExtra = JsonObject(root + ("extraField" to JsonPrimitive("x")))

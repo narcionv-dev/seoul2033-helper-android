@@ -60,7 +60,9 @@ GADGETS = {
     "범창이", "독수리", "초우",
 }
 # 상태·칭호 — batch 2 에서 스키마 requires.type 에 state·title 을 추가했다(주인 결정 #296 ②).
-STATES = {"미쳐버림"}
+# batch 3 에서는 배치 2 가 조건 없이 버렸던 상태 문구 가운데 원문이 조건으로 적은 3건을 state 로 옮겼다
+# (주인 결정 #312 ①). 원문에서 선택지 결과로 적힌 '감기 획득'·'두통'은 조건이 아니라 GAINS 로 옮겼다.
+STATES = {"미쳐버림", "좋은 평판", "예삐와 구면", "미군과 우호적"}
 TITLES: set[str] = set()
 
 # 원문 표기 흔들림을 스키마에 쓰는 이름으로 맞춘다.
@@ -76,11 +78,30 @@ NAME_ALIASES = {
     "돈 1칸": "돈",
     "전자기 펄스 수류탄 2개": "전자기 펄스 수류탄",
 }
-# 스키마에 OR 표현이 없어 원문 문구를 이름 하나로 그대로 옮기는 조건(앞에 온 항목의 타입을 쓴다).
-OR_PHRASES = {
-    "맥주 or 요리 실력": "gadget",
-    "화염병 or 화염방사기": "gadget",
-    "화염 방사기 or 화염병": "gadget",
+# OR 조건 — batch 3 에서 스키마에 anyOf 를 추가해 표현한다(주인 결정 #312 ②).
+# 원문 문구 → 대안 목록 + 원문 표기 메모. 화염병/화염방사기는 띄어쓰기만 다른 두 문구를
+# 한 항목(같은 대안 목록)으로 정규화하고 원문 문구는 note 에 보존한다(주인 결정 #312 ③).
+OR_GROUPS = {
+    "맥주 or 요리 실력": {
+        "anyOf": [{"type": "gadget", "name": "맥주"}, {"type": "ability", "name": "요리 실력"}],
+        "note": "원문: 맥주 or 요리 실력",
+    },
+    "화염병 or 화염방사기": {
+        "anyOf": [{"type": "gadget", "name": "화염병"}, {"type": "gadget", "name": "화염 방사기"}],
+        "note": "원문: 화염병 or 화염방사기",
+    },
+    "화염 방사기 or 화염병": {
+        "anyOf": [{"type": "gadget", "name": "화염병"}, {"type": "gadget", "name": "화염 방사기"}],
+        "note": "원문: 화염 방사기 or 화염병",
+    },
+}
+# 원문에서 선택지 결과로 적힌 획득 표기('+술 셈, 두통', '감기 획득' 등)는 조건이 아니라
+# outcome.success.gain 으로 옮긴다(배치 3, 규칙 ① 상태 문구를 살피다 확인). key = (부록 A id, 선택지 인덱스).
+# gain = outcome.success.gain 에 넣을 원문 표기, drop = 조건에서 빼야 하는 이름(원문에 '+X' 로 적힌 것).
+GAINS: dict[tuple[str, int], dict] = {
+    ("seore_special_009", 2): {"gain": ["감기"], "drop": []},
+    ("seore_expansion_087", 6): {"gain": ["돈 1칸"], "drop": ["돈"]},
+    ("seore_expansion_087", 8): {"gain": ["술 셈", "두통"], "drop": ["술 셈"]},
 }
 # 조건이 아닌 문구 — 확률 숫자, 결과·통과 서술, 능력/가젯이 아닌 수치·상태·소속.
 # 주인 결정 #296 ③ 에 따라 조건 없이(requires 빈 배열) 이식한다.
@@ -100,9 +121,10 @@ DROP_TOKENS = {
     "두 번째 시도부터 가능",
     # 수치(체력·멘탈)
     "체력", "멘탈", "-체력", "-체력 1칸", "체력 1칸", "멘탈 1칸",
-    # 상태·관계·소속(능력/가젯이 아님 — state 타입은 '미쳐버림'만 옮겼다)
-    "감기 획득", "두통", "좋은 평판", "예삐와 구면", "미군과 우호적", "교황군",
-    "기술자", "자연주의자",
+    # 상태·관계·소속 가운데 조건이 아닌 것 — 소속(교황군·기술자·자연주의자)은 state 가 아니다.
+    # 좋은 평판·예삐와 구면·미군과 우호적은 batch 3 에서 state 로 옮겼다.
+    # 감기 획득·두통은 원문에서 선택지 결과 표기라 state 조건이 아니라 GAINS 로 옮겼다(조건에서는 뺀다).
+    "교황군", "기술자", "자연주의자", "감기 획득", "두통",
 }
 
 DOC_LABELS = {
@@ -161,6 +183,27 @@ BATCH2_IDS = [
     "seore_basic_025", "seore_conditional_016", "seore_expansion_019", "seore_basic_035",
     "seore_conditional_017", "seore_expansion_020", "seore_basic_037", "seore_conditional_020",
     "seore_expansion_021", "seore_basic_043", "seore_conditional_021",
+]
+
+# batch 3(2027-01-02) 42건 = batch 2 뒤에 남은 후보 전부(직업 목록 10건·제목 겹침 1건은 제외 유지).
+BATCH3_IDS = [
+    # basic 14
+    "seore_basic_053", "seore_basic_055", "seore_basic_059", "seore_basic_061",
+    "seore_basic_064", "seore_basic_070", "seore_basic_078", "seore_basic_083",
+    "seore_basic_084", "seore_basic_097", "seore_basic_103", "seore_basic_105",
+    "seore_basic_106", "seore_basic_110",
+    # conditional 12
+    "seore_conditional_022", "seore_conditional_025", "seore_conditional_026",
+    "seore_conditional_027", "seore_conditional_028", "seore_conditional_030",
+    "seore_conditional_032", "seore_conditional_033", "seore_conditional_042",
+    "seore_conditional_043", "seore_conditional_044", "seore_conditional_045",
+    # expansion 16
+    "seore_expansion_027", "seore_expansion_029", "seore_expansion_030",
+    "seore_expansion_051", "seore_expansion_054", "seore_expansion_055",
+    "seore_expansion_057", "seore_expansion_058", "seore_expansion_059",
+    "seore_expansion_061", "seore_expansion_063", "seore_expansion_064",
+    "seore_expansion_065", "seore_expansion_067", "seore_expansion_068",
+    "seore_expansion_069",
 ]
 
 # 규칙 ① — 같은 사건 안에서 선택지 라벨이 겹치는 경우 라벨 뒤에 붙일 분기명.
@@ -247,8 +290,12 @@ def parse_requires(tokens: list[str]) -> list[dict]:
                 continue
             if part in DROP_TOKENS:
                 continue
-            if part in OR_PHRASES:
-                out.append({"type": OR_PHRASES[part], "name": part})
+            if part in OR_GROUPS:
+                group = OR_GROUPS[part]
+                item: dict = {"anyOf": [dict(alt) for alt in group["anyOf"]]}
+                if group.get("note"):
+                    item["note"] = group["note"]
+                out.append(item)
                 continue
             level = None
             for regex in LEVEL_RES:
@@ -267,10 +314,10 @@ def parse_requires(tokens: list[str]) -> list[dict]:
                 kind = "gadget"
             else:
                 raise ValueError(f"조건 분류 불가: {part}")
-            item: dict = {"type": kind, "name": name}
+            req: dict = {"type": kind, "name": name}
             if level is not None:
-                item["level"] = level
-            out.append(item)
+                req["level"] = level
+            out.append(req)
     return out
 
 
@@ -319,6 +366,9 @@ def build(encounter: dict) -> dict:
             return
         if kw in DOC_LABELS or kw == encounter.get("section"):
             return
+        # 규칙 ③: 'A or B' 원문 문구는 검색어로 넣지 않는다(대안 이름은 requires 루프에서 각각 넣는다).
+        if " or " in kw:
+            return
         if kw not in keywords:
             keywords.append(kw)
 
@@ -334,9 +384,17 @@ def build(encounter: dict) -> dict:
             # 규칙 ①: 같은 사건 안 라벨 중복을 분기명으로 구분한다(PR #4 방식).
             label = f"{label} ({branch})"
         result = clean(c["result"])
+        requires = parse_requires(c["requirements"])
+        gain_entry = GAINS.get((src_id, index))
+        gain: list[str] = []
+        if gain_entry:
+            # 원문에서 결과(획득)로 적힌 표기는 조건이 아니다 — requires 에서 빼고 gain 에 넣는다.
+            drop = set(gain_entry.get("drop", []))
+            requires = [req for req in requires if req.get("name") not in drop]
+            gain = list(gain_entry["gain"])
         choices.append({
             "label": label,
-            "requires": parse_requires(c["requirements"]),
+            "requires": requires,
             "selectable": "unknown",
             "chance": {
                 "displayed": None,
@@ -346,7 +404,7 @@ def build(encounter: dict) -> dict:
                 "note": notes.get(clean(c["label"])),
             },
             "outcome": {
-                "success": {"text": result, "gain": []},
+                "success": {"text": result, "gain": gain},
                 "failure": {"text": "", "loss": []},
                 "one_time": False,
                 "next": {"success": next_route(result), "failure": "미확인"},
@@ -357,8 +415,10 @@ def build(encounter: dict) -> dict:
 
     for c in choices:
         for req in c["requires"]:
-            # OR 문구는 검색 키워드로 쓰지 않는다(단일 낱말이 아님).
-            if " or " in req["name"]:
+            if "anyOf" in req:
+                # anyOf(OR 조건)는 대안 이름을 각각 검색 키워드로 넣는다.
+                for alt in req["anyOf"]:
+                    add_keyword(alt["name"])
                 continue
             add_keyword(req["name"])
 
@@ -379,7 +439,7 @@ def build(encounter: dict) -> dict:
 def main() -> int:
     data = json.loads(SRC.read_text(encoding="utf-8"))
     by_id = {e["id"]: e for e in data["encounters"]}
-    ids = BATCH1_IDS + BATCH2_IDS
+    ids = BATCH1_IDS + BATCH2_IDS + BATCH3_IDS
     if len(set(ids)) != len(ids):
         print("[FAIL] 배치 목록에 같은 id 가 두 번 있습니다")
         return 1
@@ -404,7 +464,7 @@ def main() -> int:
         else:
             path.write_text(text, encoding="utf-8")
         written += 1
-    print(f"[OK] {written}건 {'검사' if '--check' in sys.argv else '작성'} 완료 (batch 1 {len(BATCH1_IDS)} + batch 2 {len(BATCH2_IDS)})")
+    print(f"[OK] {written}건 {'검사' if '--check' in sys.argv else '작성'} 완료 (batch 1 {len(BATCH1_IDS)} + batch 2 {len(BATCH2_IDS)} + batch 3 {len(BATCH3_IDS)})")
     return 0
 
 

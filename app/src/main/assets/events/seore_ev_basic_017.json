@@ -8,8 +8,9 @@
       "우울한",
       "통기타",
       "초콜릿",
-      "맥주 or 요리 실력 + 생고기",
       "풀떼기",
+      "맥주",
+      "요리 실력",
       "생고기"
     ],
     "source": "https://seore.org/w/%EC%84%9C%EC%9A%B8%202033/%EB%9E%9C%EB%8D%A4%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0/%EA%B8%B0%EB%B3%B8%20%EC%9D%B8%EC%B9%B4%EC%9A%B4%ED%84%B0",
@@ -106,8 +107,17 @@
           "name": "초콜릿"
         },
         {
-          "type": "gadget",
-          "name": "맥주 or 요리 실력"
+          "anyOf": [
+            {
+              "type": "gadget",
+              "name": "맥주"
+            },
+            {
+              "type": "ability",
+              "name": "요리 실력"
+            }
+          ],
+          "note": "원문: 맥주 or 요리 실력"
         },
         {
           "type": "gadget",

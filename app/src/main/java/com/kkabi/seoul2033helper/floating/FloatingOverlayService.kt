@@ -1248,10 +1248,7 @@ class FloatingOverlayService : Service() {
 
     private fun requirementText(requires: List<Requirement>): String {
         if (requires.isEmpty()) return "없음"
-        return requires.joinToString(", ") { req ->
-            val level = req.level?.let { " Lv.$it" } ?: ""
-            "${req.typeLabel} ${req.name}$level"
-        }
+        return requires.joinToString(", ") { req -> req.displayText }
     }
 
     private fun measuredText(chance: Chance): String {

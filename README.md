@@ -28,11 +28,11 @@ scripts/
   validate_fixtures.py          Draft202012Validator + FormatChecker 로 17개 픽스처 vs expected.json
   validate_community_data.py    assets/community 통합 공략 데이터 정적 검증(건수·확률 null·출처·충돌)
   parse_integrated_guide.py     통합 공략 마크다운(첨부) → assets/community/*.json 재생성 스크립트
-  import_seore_events.py        부록 A(seore.org) 인카운터 → assets/events/seore_ev_*.json 이식 스크립트(batch 1·2)
+  import_seore_events.py        부록 A(seore.org) 인카운터 → assets/events/seore_ev_*.json 이식 스크립트(batch 1·2·3)
   check_manifest.py             Manifest 정적 검증 (금지 권한·구성요소, specialUse property, 리시버 금지)
 app/src/main/
   AndroidManifest.xml           SYSTEM_ALERT_WINDOW·FOREGROUND_SERVICE·FOREGROUND_SERVICE_SPECIAL_USE·POST_NOTIFICATIONS 만
-  assets/events/*.json          사건 1개 = 파일 1개 (나무위키 46건 + seore.org 원문 이식 150건 = 196건)
+  assets/events/*.json          사건 1개 = 파일 1개 (나무위키 46건 + seore.org 원문 이식 192건 = 238건)
   assets/community/*.json       통합 공략(2027-01-02): 부록 A seore.org 336건 · 부록 B 6문서 · 부록 C 디시 글 13개 · 충돌 3건 (사건 스키마와 분리)
   java/com/kkabi/seoul2033helper/
     data/       Models · EventSchemaValidator(Draft 2020-12 동등 규칙 + 날짜 format) · EventParser · EventLoader · EventRepository
@@ -181,6 +181,17 @@ python3 scripts/validate_community_data.py
 - **분류 불가 조건 26건** — `전기기술`·`사격술`·`소매치기`·`야간 시야`·`정치학`·`게임 실력`·`낚시 실력` 은 능력, `불꽃 일렉 기타`·`부목`·`화염병`·`전자기 펄스 수류탄`·`아스피린`·`대전차포`·`실버`·`사자머리`·`진범`·`범창이`·`독수리`·`초우` 는 가젯으로 옮겼다. 조건이 아닌 문구(확률 숫자·통과 서술·등장 조건·체력/멘탈 수치·상태·소속)는 `requires` 를 비우고 결과 문장에만 남겼다.
 - `chance` 는 여전히 전부 `미확인` 이며, 원문에 숫자 `%` 가 적힌 문장은 확률 값으로 승격하지 않고 `chance.note` 에만 인용했다(이 배치 16건 사건·69개 선택지).
 - 자세한 결정표·보류 목록은 `docs/seore-events-batch2-2027-01-02.md` 참고. `AndroidManifest.xml` 무변경.
+
+## 데이터 안내 5 — seore.org 원문 이식(batch 3, 42건)
+
+`app/src/main/assets/events/seore_ev_*.json` 에 42개를 더해 이식분은 192건(전체 238건)이 됐다(2027-01-02). batch 2 뒤에 남아 있던 후보 42건(basic 14 · conditional 12 · expansion 16) 전부다. 직업 목록 10건(`seore_expansion_075`~`084`)과 `배달`(`seore_expansion_015`, 제목 겹침)은 제외를 유지했다.
+
+- **OR 조건(`anyOf`) 스키마 추가** — `schema/event.schema.json` 의 `requires[]` 항목을 `oneOf` 로 넓혀 단일 조건(`$defs/requirement`, ability·gadget·state·title) 또는 OR 조건(`$defs/anyOfRequirement`, `anyOf` 대안 2개 이상 + `note`)을 받는다. `EventSchemaValidator`(anyOf 분기 검증, `parseRequirement`), `Models.Requirement`(`anyOf`·`note`·`isAnyOf`·`displayText`), `DetailScreen`/`FloatingOverlayService` 표시, `Records` 스냅샷(`type="anyOf"`, 화면 표기 `택1`), `FixtureValidationTest.anyOfRequirementIsAcceptedAndValidated()` 에 반영했다. 기존 ability·gadget·state·title 데이터와 픽스처 17개는 그대로 통과한다.
+- **OR 조건 3건** — `맥주 or 요리 실력` → anyOf[가젯 맥주, 능력 요리 실력], `화염병 or 화염방사기`·`화염 방사기 or 화염병` → anyOf[가젯 화염병, 가젯 화염 방사기]. 원문 표현은 `note` 에 그대로 남겼다(예: `원문: 화염병 or 화염방사기`). 띄어쓰기 차이 두 표기는 `화염 방사기` 한 항목으로 정규화했다.
+- **상태 조건 3건** — `좋은 평판`(`seore_ev_special_042`), `예삐와 구면`(`seore_ev_basic_076`), `미군과 우호적`(`seore_ev_expansion_043`)을 `type: "state"` 로 이식했다.
+- **선택지 결과(획득) 표기 정리** — 원문에서 조건이 아니라 결과로 적힌 `감기 획득`(`seore_ev_special_009`), `두통`·`술 셈`·`돈`(`seore_ev_expansion_087`)은 `requires` 대신 `outcome.success.gain` 으로 옮겼다.
+- `chance` 는 전부 `미확인` 이고, 원문에 숫자 `%` 가 있어도 확률 값으로 승격하지 않았다.
+- 자세한 결정표·남은 문제는 `docs/seore-events-batch3-2027-01-02.md` 참고. `AndroidManifest.xml` 무변경.
 
 ## 후속 이슈 후보
 

@@ -2,6 +2,7 @@ package com.kkabi.seoul2033helper.records
 
 import com.kkabi.seoul2033helper.data.Choice
 import com.kkabi.seoul2033helper.data.EventFile
+import com.kkabi.seoul2033helper.data.Requirement
 import com.kkabi.seoul2033helper.storage.KeyValueStore
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -128,7 +129,15 @@ object EstimateCalculator {
 
     /** 현재 선택지의 requires[] 를 기록용 스냅샷으로 만든다(정렬 포함). */
     fun snapshotOf(choice: Choice): List<RequirementSnapshot> =
-        canonical(choice.requires.map { RequirementSnapshot(it.type, it.name, it.level) })
+        canonical(choice.requires.map { snapshotOf(it) })
+
+    /** OR 조건(anyOf)은 type "anyOf" 하나로 묶어 대안 이름을 ' 또는 ' 로 이어 기록한다(2027-01-02 배치 3). */
+    private fun snapshotOf(req: Requirement): RequirementSnapshot =
+        if (req.isAnyOf) {
+            RequirementSnapshot("anyOf", req.anyOf.joinToString(" 또는 ") { "${it.typeLabel} ${it.name}${it.level?.let { l -> " Lv.$l" } ?: ""}" })
+        } else {
+            RequirementSnapshot(req.type, req.name, req.level)
+        }
 
     fun canonical(reqs: List<RequirementSnapshot>): List<RequirementSnapshot> =
         reqs.sortedWith(compareBy({ it.type }, { it.name }, { it.level ?: 0 }))

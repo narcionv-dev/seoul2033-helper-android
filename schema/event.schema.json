@@ -68,6 +68,37 @@
         }
       ]
     },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "name"],
+      "properties": {
+        "type": {
+          "enum": ["ability", "gadget", "state", "title"],
+          "description": "조건의 종류. ability(능력) · gadget(가젯) · state(상태) · title(칭호). 상태·칭호는 2027-01-02 배치 2에서 추가했다(예: '미쳐버림')."
+        },
+        "name": { "type": "string", "minLength": 1 },
+        "level": { "type": ["integer", "null"], "minimum": 1 }
+      }
+    },
+    "anyOfRequirement": {
+      "description": "OR 조건 — 나열한 조건 중 하나만 있으면 된다(2027-01-02 배치 3 추가). 예: '화염병 or 화염방사기' → anyOf [화염병, 화염 방사기].",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["anyOf"],
+      "properties": {
+        "anyOf": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/requirement" },
+          "description": "대안 조건 2개 이상. 각 항목은 단일 조건(type·name·level) 형식이다."
+        },
+        "note": {
+          "type": ["string", "null"],
+          "description": "원문 표현 보존용 메모(예: '원문: 화염병 or 화염방사기'). 없으면 생략하거나 null."
+        }
+      }
+    },
     "choice": {
       "type": "object",
       "additionalProperties": false,
@@ -77,17 +108,11 @@
         "requires": {
           "type": "array",
           "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["type", "name"],
-            "properties": {
-              "type": {
-                "enum": ["ability", "gadget", "state", "title"],
-                "description": "조건의 종류. ability(능력) · gadget(가젯) · state(상태) · title(칭호). 상태·칭호는 2027-01-02 배치 2에서 추가했다(예: '미쳐버림')."
-              },
-              "name": { "type": "string", "minLength": 1 },
-              "level": { "type": ["integer", "null"], "minimum": 1 }
-            }
+            "description": "단일 조건(ability·gadget·state·title) 또는 OR 조건(anyOf). anyOf 는 2027-01-02 배치 3에서 추가했다.",
+            "oneOf": [
+              { "$ref": "#/$defs/requirement" },
+              { "$ref": "#/$defs/anyOfRequirement" }
+            ]
           }
         },
         "selectable": {

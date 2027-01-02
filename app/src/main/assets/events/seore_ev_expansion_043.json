@@ -16,7 +16,12 @@
   "choices": [
     {
       "label": "무슨 일이시죠? → 준다 (초롤릿) / 초콜릿은 없지만, 구할 수 있는 곳은 알아요.",
-      "requires": [],
+      "requires": [
+        {
+          "type": "state",
+          "name": "미군과 우호적"
+        }
+      ],
       "selectable": "unknown",
       "chance": {
         "displayed": null,
